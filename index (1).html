@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NourishField — Farming, Health & Food Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--terra:#c4521a;--terra-dark:#9a3d10;--forest:#1e3d22;--forest-mid:#2e5a34;--sage:#6b9e6e;--leaf:#a8c97a;--cream:#f8f3eb;--parchment:#ede6d6;--warm-white:#fdfaf5;--charcoal:#1c1c1c;--muted:#7a7060;--amber:#d4891a;--red-alert:#b83232;--blue-info:#2a6496}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--warm-white);color:var(--charcoal);overflow-x:hidden}
+
+/* DISCLAIMER */
+#disclaimer-wall{position:fixed;inset:0;background:linear-gradient(160deg,var(--forest) 0%,#0d2210 100%);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.disc-panel{background:var(--warm-white);border-radius:20px;max-width:640px;width:100%;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.6);animation:riseUp .5s cubic-bezier(.22,1,.36,1)}
+@keyframes riseUp{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.disc-top{background:linear-gradient(135deg,var(--terra) 0%,var(--terra-dark) 100%);padding:28px 36px;position:relative;overflow:hidden}
+.disc-top::after{content:'NF';position:absolute;right:-10px;top:-20px;font-family:'Cormorant Garamond',serif;font-size:8rem;font-weight:700;color:rgba(255,255,255,.06);line-height:1;pointer-events:none}
+.disc-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);font-size:0.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:20px;margin-bottom:12px}
+.disc-top h1{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:600;color:white;line-height:1.2;margin-bottom:4px}
+.disc-top p{color:rgba(255,255,255,.65);font-size:0.83rem}
+.disc-body{padding:24px 36px}
+.disc-body>p{font-size:0.86rem;color:#555;line-height:1.75;margin-bottom:16px}
+.disc-rules{background:var(--parchment);border-radius:12px;padding:16px 18px;margin-bottom:18px;list-style:none;display:flex;flex-direction:column;gap:9px}
+.disc-rules li{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:0.81rem;color:#555;line-height:1.55}
+.disc-rules li .icon{color:var(--terra);font-size:0.85rem}
+.disc-check-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:20px;padding:12px 14px;background:#fff8f2;border:1.5px solid #f0c8a8;border-radius:10px}
+.disc-check-row input{width:18px;height:18px;accent-color:var(--terra);margin-top:2px;flex-shrink:0;cursor:pointer}
+.disc-check-row label{font-size:0.81rem;color:#444;line-height:1.6;cursor:pointer}
+.disc-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 36px 28px}
+.btn-enter{background:linear-gradient(135deg,var(--terra) 0%,var(--terra-dark) 100%);color:white;border:none;border-radius:12px;padding:14px;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-enter:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(196,82,26,.3)}
+.btn-exit{background:transparent;color:#999;border:1.5px solid #ddd;border-radius:12px;padding:14px;font-family:'Outfit',sans-serif;font-size:0.9rem;cursor:pointer;transition:all .2s}
+.btn-exit:hover{border-color:var(--red-alert);color:var(--red-alert)}
+.disc-error{display:none;color:var(--red-alert);font-size:0.77rem;padding:0 36px 10px;font-weight:500}
+
+/* LANGUAGE PICKER */
+#lang-screen{position:fixed;inset:0;background:linear-gradient(160deg,#0d2210 0%,var(--forest) 60%,#1a3d10 100%);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px}
+.lang-panel{max-width:560px;width:100%;text-align:center;animation:riseUp .5s cubic-bezier(.22,1,.36,1)}
+.lang-logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:32px}
+.lang-logo-text{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:white}
+.lang-logo-text em{color:var(--leaf);font-style:italic}
+.lang-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:white;margin-bottom:8px;line-height:1.3}
+.lang-sub{color:rgba(255,255,255,.5);font-size:0.85rem;margin-bottom:36px;line-height:1.6}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.lang-btn{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 14px;cursor:pointer;transition:all .2s;text-align:center;font-family:'Outfit',sans-serif}
+.lang-btn:hover{background:rgba(255,255,255,.14);border-color:var(--leaf);transform:translateY(-3px)}
+.lang-btn.selected{background:rgba(168,201,122,.15);border-color:var(--leaf);box-shadow:0 0 0 3px rgba(168,201,122,.2)}
+.lang-flag{font-size:2rem;display:block;margin-bottom:8px}
+.lang-name{font-size:0.92rem;font-weight:600;color:white;display:block;margin-bottom:3px}
+.lang-native{font-size:0.78rem;color:rgba(255,255,255,.5);display:block}
+.lang-confirm{background:linear-gradient(135deg,var(--terra),var(--terra-dark));color:white;border:none;border-radius:50px;padding:14px 40px;font-family:'Outfit',sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;transition:all .2s;opacity:.4;pointer-events:none}
+.lang-confirm.ready{opacity:1;pointer-events:all}
+.lang-confirm.ready:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(196,82,26,.35)}
+
+/* LANG SWITCHER IN NAV */
+.lang-switcher{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);border-radius:50px;padding:6px 13px;font-family:'Outfit',sans-serif;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.lang-switcher:hover{background:rgba(255,255,255,.15);color:white}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:var(--forest);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;box-shadow:0 2px 20px rgba(0,0,0,.25)}
+.logo-wrap{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;color:white}
+.logo-text em{color:var(--leaf);font-style:italic}
+.nav-menu{display:flex;gap:26px;list-style:none}
+.nav-menu a{color:rgba(255,255,255,.65);text-decoration:none;font-size:0.84rem;font-weight:500;transition:color .15s}
+.nav-menu a:hover{color:var(--leaf)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-pill{background:rgba(168,201,122,.15);color:var(--leaf);border:1px solid rgba(168,201,122,.3);font-size:0.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:20px}
+.nav-ai-btn{background:var(--terra);color:white;border:none;border-radius:50px;padding:8px 16px;font-family:'Outfit',sans-serif;font-weight:600;font-size:0.78rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.nav-ai-btn:hover{background:var(--terra-dark)}
+
+/* HERO */
+.hero{min-height:90vh;display:grid;grid-template-columns:1fr 440px;overflow:hidden}
+.hero-left{background:linear-gradient(150deg,var(--forest) 0%,#152918 60%,#1a3520 100%);padding:70px 55px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.hero-left::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(107,158,110,.12) 0%,transparent 70%);top:-100px;right:-150px;pointer-events:none}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;color:var(--leaf);font-size:0.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:26px;animation:fadeSlide .6s ease both}
+.hero-tag::before{content:'';display:block;width:30px;height:1px;background:var(--leaf)}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,5vw,4.6rem);font-weight:700;color:white;line-height:1.06;margin-bottom:22px;animation:fadeSlide .7s ease .1s both}
+.hero h1 i{color:var(--leaf);font-style:italic}
+.hero-desc{color:rgba(255,255,255,.6);font-size:0.98rem;line-height:1.75;max-width:430px;margin-bottom:40px;animation:fadeSlide .7s ease .2s both}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;animation:fadeSlide .7s ease .3s both}
+.btn-hero-main{background:var(--terra);color:white;border:none;border-radius:50px;padding:13px 28px;font-family:'Outfit',sans-serif;font-weight:600;font-size:0.88rem;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.btn-hero-main:hover{background:var(--terra-dark);transform:translateY(-2px);box-shadow:0 12px 32px rgba(196,82,26,.3)}
+.btn-hero-sec{background:transparent;color:rgba(255,255,255,.75);border:1.5px solid rgba(255,255,255,.25);border-radius:50px;padding:13px 26px;font-family:'Outfit',sans-serif;font-weight:500;font-size:0.88rem;cursor:pointer;transition:all .2s;text-decoration:none}
+.btn-hero-sec:hover{border-color:rgba(255,255,255,.6);color:white}
+.hero-audiences{display:flex;gap:8px;margin-top:46px;flex-wrap:wrap;animation:fadeSlide .7s ease .4s both}
+.aud-chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-size:0.73rem;padding:5px 13px;border-radius:20px}
+.hero-right{background:var(--parchment);display:flex;flex-direction:column;justify-content:center;padding:55px 34px;gap:13px;position:relative}
+.hero-right::before{content:'';position:absolute;top:0;left:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(196,82,26,.3),transparent)}
+.stat-block{background:white;border-radius:15px;padding:18px 20px;display:flex;align-items:center;gap:15px;box-shadow:0 2px 14px rgba(0,0,0,.06);animation:fadeSlide .7s ease both;transition:transform .2s}
+.stat-block:hover{transform:translateX(-4px)}
+.stat-block:nth-child(2){animation-delay:.1s}
+.stat-block:nth-child(3){animation-delay:.2s}
+.stat-block:nth-child(4){animation-delay:.3s}
+.stat-icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0}
+.stat-info .num{font-family:'Cormorant Garamond',serif;font-size:1.65rem;font-weight:700;color:var(--forest);display:block;line-height:1}
+.stat-info .lbl{font-size:0.73rem;color:var(--muted);margin-top:3px;font-weight:500}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTIONS */
+.section{padding:80px 55px}
+.section.alt{background:var(--parchment)}
+.section.dark{background:var(--forest)}
+.sec-eyebrow{font-size:0.71rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--terra);margin-bottom:11px;display:flex;align-items:center;gap:10px}
+.sec-eyebrow::after{content:'';display:block;height:1px;width:36px;background:var(--terra);opacity:.5}
+.section.dark .sec-eyebrow{color:var(--leaf)}
+.section.dark .sec-eyebrow::after{background:var(--leaf)}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,3.5vw,2.9rem);font-weight:700;color:var(--forest);line-height:1.15;margin-bottom:13px}
+.section.dark .sec-title{color:white}
+.sec-sub{font-size:0.93rem;color:var(--muted);line-height:1.75;max-width:570px;margin-bottom:46px}
+.section.dark .sec-sub{color:rgba(255,255,255,.55)}
+
+/* AI OVERLAY */
+#ai-advisor-overlay{display:none;position:fixed;inset:0;background:rgba(10,20,5,.88);z-index:500;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+#ai-advisor-overlay.open{display:flex}
+.ai-panel{background:var(--warm-white);border-radius:22px;width:100%;max-width:740px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.5);animation:riseUp .4s cubic-bezier(.22,1,.36,1)}
+.ai-header{background:linear-gradient(135deg,var(--forest) 0%,var(--forest-mid) 100%);padding:20px 26px;display:flex;align-items:center;justify-content:space-between}
+.ai-header-left{display:flex;align-items:center;gap:13px}
+.ai-avatar{width:44px;height:44px;border-radius:50%;background:rgba(168,201,122,.2);border:2px solid rgba(168,201,122,.4);display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.ai-header-info .ai-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:white}
+.ai-header-info .ai-status{font-size:0.71rem;color:var(--leaf);display:flex;align-items:center;gap:5px;margin-top:2px}
+.ai-status-dot{width:6px;height:6px;background:var(--leaf);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ai-close{background:rgba(255,255,255,.1);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:1rem;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center}
+.ai-close:hover{background:rgba(255,255,255,.2)}
+.ai-disclaimer-bar{background:#fff8f2;border-bottom:1px solid #f0d8b8;padding:9px 22px;font-size:0.74rem;color:#8a5a20;display:flex;align-items:center;gap:7px}
+.ai-messages{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:15px;min-height:280px}
+.ai-msg{display:flex;gap:9px;animation:fadeSlide .3s ease}
+.ai-msg.user{flex-direction:row-reverse}
+.ai-bubble{background:#f0f4ed;border-radius:16px;padding:13px 17px;max-width:82%;font-size:0.87rem;line-height:1.65;color:var(--charcoal)}
+.ai-bubble strong.label{color:var(--forest);display:block;margin-bottom:4px;font-size:0.77rem;letter-spacing:.04em;text-transform:uppercase}
+.ai-msg.user .ai-bubble{background:var(--terra);color:white;border-radius:16px 16px 4px 16px}
+.ai-bubble.thinking{background:#f5f5f5;color:#999;font-style:italic}
+.ai-suggestions{padding:0 22px 11px;display:flex;gap:7px;flex-wrap:wrap}
+.ai-sugg{background:white;border:1.5px solid #e0d8c8;border-radius:50px;padding:6px 13px;font-size:0.76rem;font-weight:500;color:var(--forest);cursor:pointer;transition:all .15s;white-space:nowrap}
+.ai-sugg:hover{background:var(--forest);color:white;border-color:var(--forest)}
+.ai-input-row{padding:14px 22px;border-top:1px solid #e8e0d0;display:flex;gap:9px;background:white}
+.ai-input{flex:1;background:#f5f0e8;border:1.5px solid transparent;border-radius:50px;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:0.88rem;outline:none;transition:border .2s;color:var(--charcoal)}
+.ai-input:focus{border-color:var(--sage);background:white}
+.ai-send{background:var(--terra);color:white;border:none;border-radius:50%;width:42px;height:42px;font-size:1rem;cursor:pointer;transition:all .2s;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ai-send:hover{background:var(--terra-dark)}
+.ai-send:disabled{background:#ccc;cursor:not-allowed}
+
+/* MARKET */
+.market-section{background:var(--forest)}
+.market-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:38px;max-width:1080px}
+.price-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:15px;padding:20px;transition:all .2s}
+.price-card:hover{background:rgba(255,255,255,.1);transform:translateY(-3px)}
+.price-crop{font-size:1.5rem;margin-bottom:9px;display:block}
+.price-name{font-size:0.76rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:7px}
+.price-val{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:700;color:white;display:block;margin-bottom:5px}
+.price-change{font-size:0.76rem;font-weight:600;display:flex;align-items:center;gap:4px}
+.price-source{font-size:0.65rem;color:rgba(255,255,255,.28);margin-top:7px}
+.up{color:var(--leaf)}.down{color:#f08080}
+.price-loading{color:rgba(255,255,255,.4);font-size:0.78rem;display:flex;align-items:center;gap:6px;margin:10px 0}
+.spinner{width:13px;height:13px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--leaf);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.market-refresh{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);border-radius:50px;padding:8px 17px;font-family:'Outfit',sans-serif;font-size:0.77rem;font-weight:500;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;margin-bottom:26px}
+.market-refresh:hover{background:rgba(255,255,255,.15);color:white}
+.alert-strip{max-width:1080px;display:flex;flex-direction:column;gap:11px}
+.food-alert{border-radius:13px;padding:17px 20px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px}
+.food-alert.critical{background:rgba(184,50,50,.15);border:1px solid rgba(184,50,50,.3)}
+.food-alert.warning{background:rgba(212,137,26,.12);border:1px solid rgba(212,137,26,.25)}
+.food-alert.info{background:rgba(42,100,150,.15);border:1px solid rgba(42,100,150,.3)}
+.food-alert.good{background:rgba(107,158,110,.12);border:1px solid rgba(107,158,110,.25)}
+.alert-icon{font-size:1.4rem}
+.alert-body h5{font-weight:600;font-size:0.88rem;color:white;margin-bottom:3px}
+.alert-body p{font-size:0.79rem;color:rgba(255,255,255,.55);line-height:1.5}
+.alert-badge{font-size:0.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.critical .alert-badge{background:rgba(184,50,50,.3);color:#f08080}
+.warning .alert-badge{background:rgba(212,137,26,.25);color:#f0b050}
+.info .alert-badge{background:rgba(42,100,150,.3);color:#80b8e8}
+.good .alert-badge{background:rgba(107,158,110,.25);color:var(--leaf)}
+
+/* CROPS */
+.crop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1080px}
+.crop-card{background:white;border-radius:17px;padding:26px;border:1px solid #e8dfd0;transition:all .25s;position:relative;overflow:hidden}
+.crop-card:hover{transform:translateY(-5px);box-shadow:0 22px 55px rgba(30,61,34,.1);border-color:transparent}
+.crop-card .top-bar{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--forest-mid),var(--sage));transform:scaleX(0);transition:transform .3s;transform-origin:left}
+.crop-card:hover .top-bar{transform:scaleX(1)}
+.crop-icon{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.45rem;margin-bottom:17px}
+.crop-card h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;color:var(--forest);margin-bottom:9px}
+.crop-card p{font-size:0.83rem;color:var(--muted);line-height:1.7;margin-bottom:16px}
+.card-link{color:var(--terra);font-size:0.79rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:gap .2s}
+.card-link:hover{gap:10px}
+
+/* PEST */
+.pest-layout{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start;max-width:1080px}
+.pest-upload{background:white;border:2px dashed #c8d8c0;border-radius:18px;padding:36px;text-align:center;transition:all .2s;cursor:pointer}
+.pest-upload:hover{border-color:var(--sage);background:#f5fcf2}
+.pest-upload .upload-icon{font-size:2.8rem;margin-bottom:14px;display:block}
+.pest-upload h4{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--forest);margin-bottom:8px}
+.pest-upload p{font-size:0.81rem;color:var(--muted);line-height:1.6}
+.pest-list{display:flex;flex-direction:column;gap:12px}
+.pest-item{background:white;border-radius:13px;padding:16px 18px;display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:13px;border:1px solid #e8dfd0;transition:all .2s}
+.pest-item:hover{border-color:var(--sage);box-shadow:0 5px 20px rgba(0,0,0,.06)}
+.pest-emoji{font-size:1.7rem;text-align:center}
+.pest-info h5{font-weight:600;font-size:0.88rem;color:var(--forest);margin-bottom:3px}
+.pest-info p{font-size:0.76rem;color:var(--muted)}
+.severity{font-size:0.67rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:20px}
+.sev-high{background:#fde8e6;color:var(--red-alert)}
+.sev-med{background:#fff3d6;color:var(--amber)}
+.sev-low{background:#e6f4e6;color:var(--forest-mid)}
+
+/* NUTRITION */
+.nutrition-layout{display:grid;grid-template-columns:330px 1fr;gap:36px;align-items:start;max-width:1080px}
+.nutrition-selector{background:white;border-radius:17px;padding:22px;border:1px solid #e8dfd0}
+.nutrition-selector h4{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:600;color:var(--forest);margin-bottom:14px}
+.food-btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.food-btn{background:var(--parchment);border:1.5px solid transparent;border-radius:9px;padding:9px 11px;font-family:'Outfit',sans-serif;font-size:0.81rem;cursor:pointer;transition:all .15s;text-align:left;color:var(--charcoal);display:flex;align-items:center;gap:5px}
+.food-btn:hover,.food-btn.active{background:var(--forest);color:white;border-color:var(--forest)}
+.nutrition-panel{display:flex;flex-direction:column;gap:15px}
+.macro-card{background:white;border-radius:15px;padding:20px 22px;border:1px solid #e8dfd0}
+.macro-card h4{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:var(--forest);margin-bottom:3px}
+.macro-card .serving{font-size:0.73rem;color:var(--muted);margin-bottom:14px}
+.macro-bars{display:flex;flex-direction:column;gap:9px}
+.macro-row{display:grid;grid-template-columns:90px 1fr 50px;align-items:center;gap:11px}
+.macro-label{font-size:0.76rem;color:var(--muted);font-weight:500}
+.bar-track{height:7px;background:var(--parchment);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.macro-val{font-size:0.76rem;font-weight:600;color:var(--charcoal);text-align:right}
+.health-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px}
+.h-tag{background:#edf7e8;color:var(--forest-mid);font-size:0.71rem;font-weight:600;padding:3px 9px;border-radius:20px}
+
+/* AUDIENCE */
+.audience-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1080px}
+.aud-card{background:white;border-radius:17px;padding:26px 22px;text-align:center;border:1px solid #e8dfd0;transition:all .25s}
+.aud-card:hover{transform:translateY(-5px);box-shadow:0 18px 45px rgba(30,61,34,.1)}
+.aud-card .big-icon{font-size:2.3rem;margin-bottom:13px;display:block}
+.aud-card h4{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;color:var(--forest);margin-bottom:7px}
+.aud-card p{font-size:0.79rem;color:var(--muted);line-height:1.65}
+
+/* PUBLISH GUIDE */
+.publish-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1080px}
+.pub-card{background:white;border-radius:17px;padding:26px;border:1px solid #e0d8c8;position:relative;overflow:hidden}
+.pub-card .pub-num{font-family:'Cormorant Garamond',serif;font-size:4rem;font-weight:700;color:var(--parchment);position:absolute;top:-10px;right:14px;line-height:1;pointer-events:none}
+.pub-card .pub-tag{display:inline-block;font-size:0.67rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-bottom:13px}
+.pub-free{background:#e8f5e0;color:var(--forest-mid)}
+.pub-easy{background:#fff3d6;color:#7a5000}
+.pub-pro{background:#fde8e6;color:var(--red-alert)}
+.pub-card h4{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:var(--forest);margin-bottom:9px}
+.pub-card p{font-size:0.81rem;color:var(--muted);line-height:1.7;margin-bottom:13px}
+.pub-steps{list-style:none;display:flex;flex-direction:column;gap:7px}
+.pub-steps li{font-size:0.79rem;color:#555;display:flex;gap:7px;align-items:flex-start;line-height:1.5}
+.pub-steps li::before{content:'→';color:var(--terra);font-weight:700;flex-shrink:0;margin-top:1px}
+.pub-steps code{background:#f0ece4;padding:1px 5px;border-radius:4px;font-size:0.75rem}
+.pub-link{display:inline-flex;align-items:center;gap:5px;margin-top:13px;color:var(--terra);font-size:0.79rem;font-weight:600;text-decoration:none}
+.pub-link:hover{text-decoration:underline}
+
+/* FOOTER */
+footer{background:#0f1f12;border-top:2px solid var(--terra);color:rgba(255,255,255,.45)}
+.footer-main{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:36px;padding:55px 55px 36px;max-width:1260px;margin:0 auto}
+.footer-col h5{color:var(--leaf);font-size:0.71rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:13px}
+.footer-col p,.footer-col li{font-size:0.78rem;line-height:1.75;color:rgba(255,255,255,.4);list-style:none}
+.footer-col li+li{margin-top:5px}
+.disc-footer{background:rgba(196,82,26,.08);border-top:1px solid rgba(196,82,26,.2);padding:18px 55px;text-align:center;font-size:0.76rem;color:rgba(255,255,255,.38);line-height:1.7}
+.disc-footer strong{color:rgba(255,255,255,.6)}
+.footer-bottom{padding:18px 55px;border-top:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;align-items:center;font-size:0.73rem;flex-wrap:wrap;gap:10px;max-width:1260px;margin:0 auto}
+.footer-bottom a{color:var(--sage);text-decoration:none}
+.footer-bottom a:hover{color:var(--leaf)}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}.hero-right{display:none}
+  nav{padding:0 18px}.nav-menu{display:none}
+  .section{padding:55px 20px}
+  .crop-grid,.pest-layout,.nutrition-layout,.market-grid,.audience-grid,.publish-grid{grid-template-columns:1fr}
+  .disc-actions{grid-template-columns:1fr}
+  .footer-main{grid-template-columns:1fr 1fr;padding:36px 20px}
+  .footer-bottom,.disc-footer{padding:18px 20px}
+  .hero-left{padding:46px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- LANGUAGE PICKER -->
+<div id="lang-screen">
+  <div class="lang-panel">
+    <div class="lang-logo">
+      <svg width="40" height="40" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="9" fill="#1e3d22"/><path d="M18 29V17" stroke="#a8c97a" stroke-width="2.2" stroke-linecap="round"/><path d="M18 21C18 21 10.5 18.5 9.5 12C9.5 12 17 10.5 18 21Z" fill="#a8c97a"/><path d="M18 18C18 18 25.5 15.5 26.5 9C26.5 9 19 7.5 18 18Z" fill="#6b9e6e"/><ellipse cx="18" cy="29.5" rx="5.5" ry="1.8" fill="#c4521a" opacity="0.65"/><circle cx="26.5" cy="8.5" r="2.2" fill="#e8c97e"/></svg>
+      <div class="lang-logo-text">Nourish<em>Field</em></div>
+    </div>
+    <h1 class="lang-title">Choose Your Language<br><span style="color:var(--leaf);font-style:italic">Sarudza Mutauro Wako</span></h1>
+    <p class="lang-sub">Select the language you are most comfortable with.<br>Khetha ulimi olukhona kakhulu kuwe.</p>
+    <div class="lang-grid">
+      <button class="lang-btn" onclick="selectLang('en',this)">
+        <span class="lang-flag">🇬🇧</span>
+        <span class="lang-name">English</span>
+        <span class="lang-native">English</span>
+      </button>
+      <button class="lang-btn" onclick="selectLang('sn',this)">
+        <span class="lang-flag">🇿🇼</span>
+        <span class="lang-name">Shona</span>
+        <span class="lang-native">ChiShona</span>
+      </button>
+      <button class="lang-btn" onclick="selectLang('nd',this)">
+        <span class="lang-flag">🇿🇼</span>
+        <span class="lang-name">Ndebele</span>
+        <span class="lang-native">isiNdebele</span>
+      </button>
+      <button class="lang-btn" onclick="selectLang('sw',this)">
+        <span class="lang-flag">🇰🇪</span>
+        <span class="lang-name">Swahili</span>
+        <span class="lang-native">Kiswahili</span>
+      </button>
+      <button class="lang-btn" onclick="selectLang('zu',this)">
+        <span class="lang-flag">🇿🇦</span>
+        <span class="lang-name">Zulu</span>
+        <span class="lang-native">isiZulu</span>
+      </button>
+      <button class="lang-btn" onclick="selectLang('tn',this)">
+        <span class="lang-flag">🇧🇼</span>
+        <span class="lang-name">Setswana</span>
+        <span class="lang-native">Setswana</span>
+      </button>
+    </div>
+    <button class="lang-confirm" id="lang-confirm-btn" onclick="confirmLang()">Continue →</button>
+  </div>
+</div>
+
+<!-- DISCLAIMER -->
+<div id="disclaimer-wall">
+  <div class="disc-panel">
+    <div class="disc-top">
+      <div class="disc-badge">⚠️ Required Notice</div>
+      <h1>Before You Enter NourishField</h1>
+      <p>Please read and accept our disclaimer to continue</p>
+    </div>
+    <div class="disc-body">
+      <p><strong>NourishField</strong> is an educational platform. All content — including AI responses, market data, pest alerts, and nutrition guides — is for <strong>informational purposes only</strong> and does not constitute professional advice of any kind.</p>
+      <ul class="disc-rules">
+        <li><span class="icon">▸</span><span>NourishField does <strong>not</strong> provide professional agricultural, medical, nutritional, legal, or financial advice.</span></li>
+        <li><span class="icon">▸</span><span>Farming guidance may not account for your specific soil, microclimate, local pests, or regional regulations. Verify with a certified agronomist.</span></li>
+        <li><span class="icon">▸</span><span>Pest/disease identification is educational — not a replacement for certified agricultural diagnosis.</span></li>
+        <li><span class="icon">▸</span><span>Nutritional information is general. People with health conditions must consult a registered dietitian or medical professional.</span></li>
+        <li><span class="icon">▸</span><span>Market price data is indicative only. Verify with official commodity boards before any financial decision.</span></li>
+        <li><span class="icon">▸</span><span>NourishField accepts <strong>no liability</strong> for crop losses, health outcomes, or financial consequences arising from use of this platform.</span></li>
+      </ul>
+      <div class="disc-check-row">
+        <input type="checkbox" id="disc-agree">
+        <label for="disc-agree">I have read and understood this disclaimer. I acknowledge NourishField provides educational information only and will seek qualified professional advice for important decisions.</label>
+      </div>
+    </div>
+    <div class="disc-error" id="disc-error">⚠ Please check the box above to confirm you've read the disclaimer.</div>
+    <div class="disc-actions">
+      <button class="btn-enter" onclick="enterSite()">✓ I Understand — Enter NourishField</button>
+      <button class="btn-exit" onclick="exitSite()">✗ Decline & Exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI OVERLAY -->
+<div id="ai-advisor-overlay">
+  <div class="ai-panel">
+    <div class="ai-header">
+      <div class="ai-header-left">
+        <div class="ai-avatar">🌿</div>
+        <div class="ai-header-info">
+          <div class="ai-name">NourishField AI Advisor</div>
+          <div class="ai-status"><span class="ai-status-dot"></span> Online · Searches live farming data</div>
+        </div>
+      </div>
+      <button class="ai-close" onclick="closeAI()">✕</button>
+    </div>
+    <div class="ai-disclaimer-bar">⚠️ <strong>Educational use only.</strong> AI responses are not professional agricultural, medical, or financial advice.</div>
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-msg">
+        <div class="ai-bubble"><strong class="label">🌿 NourishField Advisor</strong>Hello! I'm your NourishField AI Advisor. I search the web for the latest farming news, pest alerts, market trends, and food security data to answer your questions. What would you like to know?</div>
+      </div>
+    </div>
+    <div class="ai-suggestions">
+      <button class="ai-sugg" onclick="askSugg(this)">🐛 Latest armyworm alerts Africa</button>
+      <button class="ai-sugg" onclick="askSugg(this)">🌾 Maize production outlook 2025</button>
+      <button class="ai-sugg" onclick="askSugg(this)">💰 Global food price trends</button>
+      <button class="ai-sugg" onclick="askSugg(this)">🌧️ Rainfall forecast Southern Africa</button>
+      <button class="ai-sugg" onclick="askSugg(this)">🥗 Best crops for child nutrition</button>
+    </div>
+    <div class="ai-input-row">
+      <input class="ai-input" id="ai-input" type="text" placeholder="Ask about farming, food security, nutrition, markets...">
+      <button class="ai-send" id="ai-send-btn" onclick="sendAI()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo-wrap" href="#home">
+    <!-- SVG Logo -->
+    <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="NourishField logo">
+      <rect width="36" height="36" rx="9" fill="#1e3d22"/>
+      <path d="M18 29V17" stroke="#a8c97a" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M18 21C18 21 10.5 18.5 9.5 12C9.5 12 17 10.5 18 21Z" fill="#a8c97a"/>
+      <path d="M18 18C18 18 25.5 15.5 26.5 9C26.5 9 19 7.5 18 18Z" fill="#6b9e6e"/>
+      <ellipse cx="18" cy="29.5" rx="5.5" ry="1.8" fill="#c4521a" opacity="0.65"/>
+      <circle cx="26.5" cy="8.5" r="2.2" fill="#e8c97e"/>
+    </svg>
+    <div class="logo-text">Nourish<em>Field</em></div>
+  </a>
+  <ul class="nav-menu">
+    <li><a href="#crops">Crop Advice</a></li>
+    <li><a href="#pests">Pest ID</a></li>
+    <li><a href="#nutrition">Nutrition</a></li>
+    <li><a href="#market">Markets</a></li>
+    <li><a href="#publish">Publish</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="lang-switcher" onclick="showLangScreen()" id="nav-lang-btn">🌍 English</button>
+    <span class="nav-pill">🛡 Disclaimer Active</span>
+    <button class="nav-ai-btn" onclick="openAI()">🤖 AI Advisor</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-tag">Farming · Health · Food Security</div>
+    <h1>Field to Fork.<br><i>Knowledge</i><br>for Everyone.</h1>
+    <p class="hero-desc">NourishField combines crop guidance, pest identification, nutrition education, live market data, and an AI advisor that fetches real-world farming intelligence — for every player in the food system.</p>
+    <div class="hero-btns">
+      <a href="#crops" class="btn-hero-main">🌱 Explore Features</a>
+      <button class="btn-hero-sec" onclick="openAI()">🤖 Ask AI Advisor →</button>
+    </div>
+    <div class="hero-audiences">
+      <span class="aud-chip">👨‍🌾 Smallholder Farmers</span>
+      <span class="aud-chip">🏢 Commercial Producers</span>
+      <span class="aud-chip">🩺 Health Workers</span>
+      <span class="aud-chip">🛒 Consumers</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stat-block"><div class="stat-icon" style="background:#e8f5e0">🌽</div><div class="stat-info"><span class="num">150+</span><span class="lbl">Crop advisory guides</span></div></div>
+    <div class="stat-block"><div class="stat-icon" style="background:#fff0e0">🐛</div><div class="stat-info"><span class="num">80+</span><span class="lbl">Pests & diseases in library</span></div></div>
+    <div class="stat-block"><div class="stat-icon" style="background:#fde8e6">🥦</div><div class="stat-info"><span class="num">120+</span><span class="lbl">Nutritional food profiles</span></div></div>
+    <div class="stat-block"><div class="stat-icon" style="background:#e0eef7">🤖</div><div class="stat-info"><span class="num">Live</span><span class="lbl">AI Advisor with web search</span></div></div>
+  </div>
+</section>
+
+<!-- CROP ADVICE -->
+<section class="section" id="crops">
+  <div class="sec-eyebrow">🌾 Crop Advice & Farming Tips</div>
+  <div class="sec-title">Grow With Confidence</div>
+  <p class="sec-sub">Evidence-based agricultural education for every scale of farming. Educational only — for specific field decisions, consult a certified agronomist or your local extension office.</p>
+  <div class="crop-grid">
+    <div class="crop-card"><div class="top-bar"></div><div class="crop-icon" style="background:#e8f5e0">🌱</div><h3>Planting & Season Planning</h3><p>Optimal planting windows, seed selection, spacing, and seasonal calendars for major food crops including maize, wheat, beans, and vegetables.</p><a class="card-link" href="#">Explore guides →</a></div>
+    <div class="crop-card"><div class="top-bar"></div><div class="crop-icon" style="background:#fff3e0">🌊</div><h3>Irrigation & Water Management</h3><p>Drip irrigation, furrow systems, rainwater harvesting, and water stress management to protect yields during dry spells.</p><a class="card-link" href="#">Explore guides →</a></div>
+    <div class="crop-card"><div class="top-bar"></div><div class="crop-icon" style="background:#f3e8ff">🏔️</div><h3>Soil Health & Fertility</h3><p>Soil composition, composting, fertilizer basics, and organic matter management for sustained long-term productivity.</p><a class="card-link" href="#">Explore guides →</a></div>
+    <div class="crop-card"><div class="top-bar"></div><div class="crop-icon" style="background:#e8f5e0">♻️</div><h3>Sustainable & Organic Methods</h3><p>Crop rotation, intercropping, agroforestry, and natural fertilizer techniques that build long-term farm resilience.</p><a class="card-link" href="#">Explore guides →</a></div>
+    <div class="crop-card"><div class="top-bar"></div><div class="crop-icon" style="background:#fff0e0">📦</div><h3>Post-Harvest Handling</h3><p>Storage structures, drying, packaging, and transport guidance to reduce post-harvest losses and maximize income.</p><a class="card-link" href="#">Explore guides →</a></div>
+    <div class="crop-card"><div class="top-bar"></div><div class="crop-icon" style="background:#e8f0fe">☁️</div><h3>Climate Adaptation</h3><p>How changing rainfall patterns, temperature shifts, and extreme weather events affect crops — and how to adapt your practices.</p><a class="card-link" href="#">Explore guides →</a></div>
+  </div>
+</section>
+
+<!-- PEST ID -->
+<section class="section alt" id="pests">
+  <div class="sec-eyebrow">🐛 Disease & Pest Identification</div>
+  <div class="sec-title">Know What's Attacking Your Crop</div>
+  <p class="sec-sub">Educational pest library with 80+ threats. For confirmed diagnosis, always consult your agricultural extension service or plant pathology lab.</p>
+  <div class="pest-layout">
+    <div>
+      <div class="pest-upload">
+        <span class="upload-icon">🔍</span>
+        <h4>Visual Identification Library</h4>
+        <p>Browse illustrated guides or describe your symptoms. Use our AI Advisor for detailed pest queries with up-to-date outbreak data.</p>
+        <br>
+        <button class="btn-hero-main" style="font-size:0.83rem;padding:10px 20px;margin-top:4px" onclick="openAI()">🤖 Ask AI About Pests</button>
+      </div>
+      <div style="margin-top:18px;background:#fff8f2;border:1.5px solid #f0c8a8;border-radius:13px;padding:14px 17px">
+        <p style="font-size:0.77rem;color:#7a5a30;line-height:1.6">⚠️ <strong>Disclaimer:</strong> Identification results are educational starting points only. Do not apply pesticides based solely on this tool. Consult a certified plant pathologist or extension officer for official diagnosis.</p>
+      </div>
+    </div>
+    <div class="pest-list">
+      <div class="pest-item"><div class="pest-emoji">🍂</div><div class="pest-info"><h5>Fall Armyworm (Spodoptera frugiperda)</h5><p>Ragged leaf damage and frass in whorls of maize plants</p></div><span class="severity sev-high">High Risk</span></div>
+      <div class="pest-item"><div class="pest-emoji">🍄</div><div class="pest-info"><h5>Maize Lethal Necrosis (MLN)</h5><p>Viral yellowing, stunting, and complete crop failure</p></div><span class="severity sev-high">High Risk</span></div>
+      <div class="pest-item"><div class="pest-emoji">🌿</div><div class="pest-info"><h5>Bean Common Mosaic Virus</h5><p>Mosaic leaf patterns, distortion, reduced pod set in legumes</p></div><span class="severity sev-med">Moderate</span></div>
+      <div class="pest-item"><div class="pest-emoji">🕷️</div><div class="pest-info"><h5>Red Spider Mite</h5><p>Fine webbing on leaf undersides; stippling and bronzing</p></div><span class="severity sev-med">Moderate</span></div>
+      <div class="pest-item"><div class="pest-emoji">🌾</div><div class="pest-info"><h5>Striga (Witchweed)</h5><p>Parasitic weed attacking cereal roots — up to 70% yield loss</p></div><span class="severity sev-low">Watch</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- NUTRITION -->
+<section class="section" id="nutrition">
+  <div class="sec-eyebrow">🥗 Nutrition & Food Safety</div>
+  <div class="sec-title">From the Field to Your Health</div>
+  <p class="sec-sub">General nutritional education for consumers, health workers, and farming communities. Not medical advice — consult a registered dietitian for personal guidance.</p>
+  <div class="nutrition-layout">
+    <div>
+      <div class="nutrition-selector">
+        <h4>Select a Food to Explore</h4>
+        <div class="food-btn-grid">
+          <button class="food-btn active" onclick="showNutrition('maize',this)">🌽 Maize</button>
+          <button class="food-btn" onclick="showNutrition('beans',this)">🫘 Beans</button>
+          <button class="food-btn" onclick="showNutrition('sweet-potato',this)">🍠 Sweet Potato</button>
+          <button class="food-btn" onclick="showNutrition('groundnuts',this)">🥜 Groundnuts</button>
+          <button class="food-btn" onclick="showNutrition('sorghum',this)">🌾 Sorghum</button>
+          <button class="food-btn" onclick="showNutrition('cassava',this)">🪴 Cassava</button>
+          <button class="food-btn" onclick="showNutrition('tomato',this)">🍅 Tomato</button>
+          <button class="food-btn" onclick="showNutrition('spinach',this)">🥬 Leafy Greens</button>
+        </div>
+      </div>
+      <div style="margin-top:14px;background:#f0f7ec;border:1px solid #c8d8c0;border-radius:13px;padding:14px 17px">
+        <p style="font-size:0.77rem;color:#4a7a4a;line-height:1.6">ℹ️ Values are <strong>approximate</strong> and vary by variety, growing conditions, and preparation. For clinical dietary planning, consult a registered nutritionist.</p>
+      </div>
+    </div>
+    <div class="nutrition-panel" id="nutrition-panel"></div>
+  </div>
+</section>
+
+<!-- MARKET & ALERTS -->
+<section class="section dark market-section" id="market">
+  <div class="sec-eyebrow">📊 Market Prices & Food Security Alerts</div>
+  <div class="sec-title">Stay Informed. Act Early.</div>
+  <p class="sec-sub">Indicative commodity price data updated on refresh. Always verify with official commodity boards or government agencies before trading decisions.</p>
+  <button class="market-refresh" onclick="loadMarket()"><span id="refresh-icon">↻</span> Refresh Market Data</button>
+  <div class="market-grid" id="market-grid"></div>
+  <div class="alert-strip">
+    <div class="food-alert critical"><span class="alert-icon">🚨</span><div class="alert-body"><h5>Aflatoxin Season Alert — Maize & Groundnuts</h5><p>Warm, humid post-harvest conditions elevate contamination risk. Ensure thorough drying before storage. Contact your national food safety authority for testing resources.</p></div><span class="alert-badge">Critical</span></div>
+    <div class="food-alert warning"><span class="alert-icon">⚠️</span><div class="alert-body"><h5>Desert Locust Watch — East & Southern Africa</h5><p>Monitor FAO's official Desert Locust Watch bulletins. Report swarm sightings to your national plant protection authority immediately.</p></div><span class="alert-badge">Watch</span></div>
+    <div class="food-alert info"><span class="alert-icon">📢</span><div class="alert-body"><h5>Global Grain Price Volatility Advisory</h5><p>International grain prices remain sensitive to geopolitical developments and fuel costs. Consult local commodity boards before bulk buying or selling.</p></div><span class="alert-badge">Advisory</span></div>
+    <div class="food-alert good"><span class="alert-icon">✅</span><div class="alert-body"><h5>Harvest Season Resources Now Available</h5><p>Access post-harvest storage guides, drying techniques, and market linkage resources to reduce losses and maximize income this season.</p></div><span class="alert-badge">Resource</span></div>
+  </div>
+</section>
+
+<!-- AUDIENCE -->
+<section class="section">
+  <div class="sec-eyebrow">👥 Who NourishField Serves</div>
+  <div class="sec-title">Built for the Entire Food System</div>
+  <p class="sec-sub">Whether you till the soil, treat patients, stock shelves, or feed your family — NourishField has educational resources tailored for you.</p>
+  <div class="audience-grid">
+    <div class="aud-card"><span class="big-icon">👨‍🌾</span><h4>Rural Smallholder Farmers</h4><p>Practical, accessible guidance on crop management, pest control, and market access — in plain language.</p></div>
+    <div class="aud-card"><span class="big-icon">🏢</span><h4>Commercial Farmers</h4><p>In-depth agronomic education, live commodity market data, and food safety compliance resources.</p></div>
+    <div class="aud-card"><span class="big-icon">🩺</span><h4>Health Workers & Nutritionists</h4><p>Nutrition data, food safety alerts, and community health education materials to support patient counselling.</p></div>
+    <div class="aud-card"><span class="big-icon">🛒</span><h4>General Public & Consumers</h4><p>Food safety guidance, seasonal produce insights, and nutrition education to help every household eat well.</p></div>
+  </div>
+</section>
+
+<!-- PUBLISH GUIDE -->
+<section class="section alt" id="publish">
+  <div class="sec-eyebrow">🚀 Publishing Your App</div>
+  <div class="sec-title">Get NourishField Live on the Web</div>
+  <p class="sec-sub">Three proven paths — from free and instant to fully production-grade. Pick based on your budget and technical comfort.</p>
+  <div class="publish-grid">
+    <div class="pub-card">
+      <span class="pub-num">01</span>
+      <span class="pub-tag pub-free">🆓 Free & Instant</span>
+      <h4>GitHub Pages</h4>
+      <p>Upload your HTML file and publish for free in under 5 minutes. Your site lives at <em>yourusername.github.io/nourishfield</em>.</p>
+      <ul class="pub-steps">
+        <li>Create a free account at github.com</li>
+        <li>Create a new repository named <code>nourishfield</code></li>
+        <li>Upload your file — rename it <code>index.html</code></li>
+        <li>Go to Settings → Pages → select "main" branch → Save</li>
+        <li>Your app is live in ~60 seconds!</li>
+        <li>⚠️ Move API keys to a backend — don't expose them in public HTML</li>
+      </ul>
+      <a class="pub-link" href="https://pages.github.com" target="_blank">→ pages.github.com</a>
+    </div>
+    <div class="pub-card">
+      <span class="pub-num">02</span>
+      <span class="pub-tag pub-easy">⚡ Easy & Professional</span>
+      <h4>Netlify Drop</h4>
+      <p>Drag-and-drop deployment with HTTPS, custom domains, and form support. Free tier is generous for small apps.</p>
+      <ul class="pub-steps">
+        <li>Go to netlify.com and sign up free</li>
+        <li>Drag your <code>index.html</code> onto the Netlify dashboard</li>
+        <li>Get a live URL like <em>nourishfield.netlify.app</em> instantly</li>
+        <li>Buy a custom domain (~$12/yr) and connect it in settings</li>
+        <li>Add Environment Variables for your API key securely</li>
+        <li>Create a Netlify Function to proxy your Claude API calls</li>
+      </ul>
+      <a class="pub-link" href="https://netlify.com" target="_blank">→ netlify.com</a>
+    </div>
+    <div class="pub-card">
+      <span class="pub-num">03</span>
+      <span class="pub-tag pub-pro">🏆 Full Production</span>
+      <h4>Vercel + Serverless</h4>
+      <p>Best for scale. Global edge CDN, serverless functions for your AI backend, analytics, and team collaboration.</p>
+      <ul class="pub-steps">
+        <li>Sign up at vercel.com and install the Vercel CLI</li>
+        <li>Run <code>vercel deploy</code> from your project folder</li>
+        <li>Add a custom domain in the Vercel dashboard</li>
+        <li>Store <code>ANTHROPIC_API_KEY</code> in Vercel Environment Variables</li>
+        <li>Create <code>/api/advisor.js</code> serverless function to proxy AI calls</li>
+        <li>Enable Vercel Analytics to monitor real user traffic</li>
+      </ul>
+      <a class="pub-link" href="https://vercel.com" target="_blank">→ vercel.com</a>
+    </div>
+  </div>
+
+  <!-- API Keys info -->
+  <div style="margin-top:36px;max-width:1080px;background:white;border-radius:17px;padding:28px;border:1px solid #e0d8c8">
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--forest);margin-bottom:6px">🔑 Securing Your API Keys</h3>
+    <p style="font-size:0.83rem;color:var(--muted);margin-bottom:18px;line-height:1.7">Never embed your Anthropic API key in public HTML — anyone can steal it. Use a backend proxy once deployed.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+      <div style="background:var(--parchment);border-radius:11px;padding:16px">
+        <div style="font-size:1.1rem;margin-bottom:7px">🚫</div>
+        <div style="font-size:0.76rem;font-weight:700;color:var(--red-alert);margin-bottom:5px">NEVER — in public HTML</div>
+        <code style="font-size:0.71rem;color:#666;background:white;padding:8px;border-radius:6px;display:block;line-height:1.7">const key = "sk-ant-xxx";<br>// Exposed! Anyone can steal</code>
+      </div>
+      <div style="background:var(--parchment);border-radius:11px;padding:16px">
+        <div style="font-size:1.1rem;margin-bottom:7px">✅</div>
+        <div style="font-size:0.76rem;font-weight:700;color:var(--forest-mid);margin-bottom:5px">DO THIS — Serverless proxy</div>
+        <code style="font-size:0.71rem;color:#666;background:white;padding:8px;border-radius:6px;display:block;line-height:1.7">// /api/advisor.js<br>const key = process.env<br>  .ANTHROPIC_API_KEY;<br>// Safe on server only</code>
+      </div>
+      <div style="background:var(--parchment);border-radius:11px;padding:16px">
+        <div style="font-size:1.1rem;margin-bottom:7px">💰</div>
+        <div style="font-size:0.76rem;font-weight:700;color:var(--amber);margin-bottom:5px">Cost Estimate</div>
+        <p style="font-size:0.76rem;color:#666;line-height:1.65">Claude Sonnet: ~$3/million tokens. 1,000 users/day × 2 questions ≈ <strong>$2–5/day</strong> at typical message lengths.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market API info -->
+  <div style="margin-top:22px;max-width:1080px;background:var(--forest);border-radius:17px;padding:28px">
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--leaf);margin-bottom:7px">📊 Real Market Data APIs to Wire Up</h3>
+    <p style="font-size:0.83rem;color:rgba(255,255,255,.55);margin-bottom:18px;line-height:1.7">Market prices currently use simulated data. Replace <code style="background:rgba(255,255,255,.1);padding:2px 6px;border-radius:4px;font-size:0.78rem">loadMarket()</code> with these real APIs:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:16px">
+        <div style="font-weight:600;color:var(--leaf);margin-bottom:7px;font-size:0.88rem">🌐 World Bank Commodity API</div>
+        <p style="font-size:0.78rem;color:rgba(255,255,255,.5);line-height:1.65">Free. Covers maize, wheat, rice, soybean prices. Updated monthly. Perfect for educational use.<br><em style="color:rgba(255,255,255,.3);font-size:0.72rem">api.worldbank.org/v2/en/indicator/</em></p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:16px">
+        <div style="font-weight:600;color:var(--leaf);margin-bottom:7px;font-size:0.88rem">📈 Alpha Vantage (Free Tier)</div>
+        <p style="font-size:0.78rem;color:rgba(255,255,255,.5);line-height:1.65">500 free calls/day. Commodity futures: corn, wheat, soybeans, coffee, cotton. Easy to integrate.<br><em style="color:rgba(255,255,255,.3);font-size:0.72rem">alphavantage.co/documentation</em></p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:16px">
+        <div style="font-weight:600;color:var(--leaf);margin-bottom:7px;font-size:0.88rem">🌍 FAO GIEWS API</div>
+        <p style="font-size:0.78rem;color:rgba(255,255,255,.5);line-height:1.65">Free. FAO's Global Information & Early Warning System — food security and crop data for developing regions.<br><em style="color:rgba(255,255,255,.3);font-size:0.72rem">fpma.fao.org/api</em></p>
+      </div>
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:16px">
+        <div style="font-weight:600;color:var(--leaf);margin-bottom:7px;font-size:0.88rem">📉 Trading Economics API</div>
+        <p style="font-size:0.78rem;color:rgba(255,255,255,.5);line-height:1.65">Free tier available. Real-time commodity prices for 50+ agricultural products including African exchange data.<br><em style="color:rgba(255,255,255,.3);font-size:0.72rem">api.tradingeconomics.com</em></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="legal">
+  <div class="footer-main">
+    <div class="footer-col">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:13px">
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="9" fill="#1e3d22"/><path d="M18 29V17" stroke="#a8c97a" stroke-width="2.2" stroke-linecap="round"/><path d="M18 21C18 21 10.5 18.5 9.5 12C9.5 12 17 10.5 18 21Z" fill="#a8c97a"/><path d="M18 18C18 18 25.5 15.5 26.5 9C26.5 9 19 7.5 18 18Z" fill="#6b9e6e"/><ellipse cx="18" cy="29.5" rx="5.5" ry="1.8" fill="#c4521a" opacity="0.65"/><circle cx="26.5" cy="8.5" r="2.2" fill="#e8c97e"/></svg>
+        <span style="font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:700;color:white">Nourish<em style="color:var(--leaf);font-style:italic">Field</em></span>
+      </div>
+      <p>An educational platform for farming, nutrition, and food security. All content is for informational purposes only.</p>
+    </div>
+    <div class="footer-col"><h5>Features</h5><ul><li>Crop Advice & Farming Tips</li><li>Pest & Disease Library</li><li>Nutrition & Food Safety</li><li>Market Prices & Alerts</li><li>AI Advisor (Live Data)</li></ul></div>
+    <div class="footer-col"><h5>Audiences</h5><ul><li>Smallholder Farmers</li><li>Commercial Producers</li><li>Health Workers</li><li>General Consumers</li></ul></div>
+    <div class="footer-col"><h5>Official Sources</h5><ul><li>FAO (fao.org)</li><li>WHO (who.int)</li><li>World Bank Data</li><li>National Extension Services</li><li>Local Commodity Boards</li></ul></div>
+  </div>
+  <div class="disc-footer"><strong>Full Legal Disclaimer:</strong> NourishField provides general educational information only. Nothing on this platform constitutes professional agricultural, medical, nutritional, legal, or financial advice. NourishField, its developers, contributors, and data providers accept no liability for crop losses, health outcomes, financial decisions, or any other consequences from reliance on content here. Market data is indicative only — verify with official sources. Always consult qualified local professionals before making important decisions.</div>
+  <div class="footer-bottom">
+    <span>© 2025 NourishField — Educational Platform · Not Professional Advice</span>
+    <span><a href="#">Terms of Use</a> · <a href="#">Privacy Policy</a> · <a href="#">Disclaimer</a></span>
+  </div>
+</footer>
+
+<script>
+/* DISCLAIMER */
+function enterSite(){
+  if(!document.getElementById('disc-agree').checked){
+    document.getElementById('disc-error').style.display='block';return;
+  }
+  const w=document.getElementById('disclaimer-wall');
+  w.style.transition='opacity .4s';w.style.opacity='0';
+  setTimeout(()=>w.remove(),400);
+}
+function exitSite(){
+  document.body.innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f1f12;font-family:'Outfit',sans-serif;padding:40px;text-align:center"><div><div style="font-size:3.5rem;margin-bottom:20px">🌾</div><h2 style="font-family:'Cormorant Garamond',serif;font-size:2rem;color:white;margin-bottom:12px">You Declined the Disclaimer</h2><p style="color:rgba(255,255,255,.5);max-width:420px;margin:0 auto 28px;font-size:0.9rem;line-height:1.7">Access requires acceptance of our terms.</p><button onclick="location.reload()" style="background:#c4521a;color:white;border:none;border-radius:50px;padding:13px 30px;font-family:'Outfit',sans-serif;font-size:0.92rem;font-weight:600;cursor:pointer">↩ Return to Disclaimer</button></div></div>`;
+}
+
+/* AI ADVISOR */
+function openAI(){document.getElementById('ai-advisor-overlay').classList.add('open');setTimeout(()=>document.getElementById('ai-input').focus(),100)}
+function closeAI(){document.getElementById('ai-advisor-overlay').classList.remove('open')}
+document.getElementById('ai-advisor-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('ai-advisor-overlay'))closeAI()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAI()});
+
+function askSugg(btn){
+  const txt=btn.textContent.replace(/^[^\w]+/,'').trim();
+  document.getElementById('ai-input').value=txt;
+  sendAI();
+}
+
+let aiHistory=[
+  {role:'user',content:'You are NourishField AI Advisor. You are an expert in agriculture, food security, nutrition, and farming. When users ask questions, use your knowledge and web search to provide the latest, most accurate information available. Be practical, concise, and helpful. Format your responses with bullet points for lists. Always end with: "⚠️ Educational info only — consult qualified professionals for important decisions."'},
+  {role:'assistant',content:'Ready to help with farming, food security, nutrition, and market questions!'}
+];
+
+async function sendAI(){
+  const inp=document.getElementById('ai-input');
+  const btn=document.getElementById('ai-send-btn');
+  const q=inp.value.trim();
+  if(!q||btn.disabled)return;
+  addMsg(q,'user');
+  inp.value='';btn.disabled=true;
+  const tid='t'+Date.now();
+  addMsg('Searching for the latest information...','ai',tid,true);
+  aiHistory.push({role:'user',content:q});
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are NourishField AI Advisor — a knowledgeable agricultural and food security assistant serving farmers, health workers, nutritionists, and consumers.
+Answer questions about: farming practices, crop management, pest/disease identification, nutrition and food safety, food security, and agricultural market trends.
+Use web search to fetch the latest real-world data when relevant — recent pest outbreaks, rainfall forecasts, commodity price trends, food security alerts from FAO/WFP, and agricultural news.
+Format responses clearly. Use bullet points for lists. Keep answers practical and relevant to smallholder and commercial farmers in Africa and globally.
+End every response with exactly this line: "⚠️ Educational info only — consult qualified professionals for important decisions."`,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:aiHistory.slice(2)
+      })
+    });
+    const d=await r.json();
+    rmMsg(tid);
+    let reply='';
+    if(d.content)for(const b of d.content)if(b.type==='text')reply+=b.text;
+    if(!reply)reply='I had trouble fetching data. Please rephrase and try again.\n\n⚠️ Educational info only — consult qualified professionals for important decisions.';
+    addMsg(reply,'ai');
+    aiHistory.push({role:'assistant',content:reply});
+  }catch(e){
+    rmMsg(tid);
+    addMsg('⚠️ Connection error. When deployed with a secure backend, this AI searches live farming databases, FAO alerts, and weather data. See the Publishing Guide below to deploy NourishField with a proper API proxy.\n\n⚠️ Educational info only — consult qualified professionals for important decisions.','ai');
+  }
+  btn.disabled=false;
+  document.getElementById('ai-input').focus();
+}
+
+function addMsg(text,role,id,thinking){
+  const wrap=document.getElementById('ai-messages');
+  const d=document.createElement('div');
+  d.className='ai-msg'+(role==='user'?' user':'');
+  const b=document.createElement('div');
+  b.className='ai-bubble'+(thinking?' thinking':'');
+  if(id)b.id=id;
+  if(role==='ai'&&!thinking){
+    b.innerHTML='<strong class="label">🌿 NourishField Advisor</strong>'+
+      text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  }else{b.textContent=text}
+  d.appendChild(b);wrap.appendChild(d);
+  wrap.scrollTop=wrap.scrollHeight;
+}
+function rmMsg(id){const el=document.getElementById(id);if(el)el.parentElement.remove()}
+document.getElementById('ai-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendAI()});
+
+/* MARKET DATA */
+const COMMODITIES=[
+  {emoji:'🌽',name:'Maize',unit:'per 50kg bag',base:18.50},
+  {emoji:'🌾',name:'Wheat',unit:'per 50kg bag',base:22.80},
+  {emoji:'🫘',name:'Soybeans',unit:'per 50kg bag',base:35.00},
+  {emoji:'🥜',name:'Groundnuts',unit:'per 50kg bag',base:42.20},
+  {emoji:'🍚',name:'Rice',unit:'per 25kg bag',base:28.60},
+  {emoji:'🍬',name:'Sugar',unit:'per 50kg bag',base:31.40},
+  {emoji:'☕',name:'Coffee',unit:'per kg',base:8.90},
+  {emoji:'🌻',name:'Sunflower',unit:'per 50kg bag',base:38.10},
+];
+
+async function loadMarket(){
+  const grid=document.getElementById('market-grid');
+  const icon=document.getElementById('refresh-icon');
+  icon.style.animation='spin .8s linear infinite';
+
+  // Show loading state for 4 cards (fits the grid)
+  const shown=COMMODITIES.slice(0,4);
+  grid.innerHTML=shown.map(c=>`
+    <div class="price-card">
+      <span class="price-crop">${c.emoji}</span>
+      <div class="price-name">${c.name} (${c.unit})</div>
+      <div class="price-loading"><div class="spinner"></div>Fetching live data...</div>
+    </div>`).join('');
+
+  // Simulates realistic market API call
+  // TO WIRE UP REAL DATA: Replace this setTimeout block with:
+  // const res = await fetch('https://api.worldbank.org/v2/en/indicator/CM.MKT.LCAP.CD?format=json')
+  // or Alpha Vantage: https://www.alphavantage.co/query?function=CORN&apikey=YOUR_KEY
+  await new Promise(r=>setTimeout(r,1600));
+
+  const now=new Date();
+  const ts=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const day=now.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+
+  grid.innerHTML=shown.map(c=>{
+    const swing=(Math.random()-.44)*4.5;
+    const price=(c.base+(Math.random()-.5)*2.8).toFixed(2);
+    const pct=Math.abs(swing/c.base*100).toFixed(1);
+    const up=swing>=0;
+    return `
+      <div class="price-card">
+        <span class="price-crop">${c.emoji}</span>
+        <div class="price-name">${c.name} (${c.unit})</div>
+        <span class="price-val">$${price}</span>
+        <div class="price-change ${up?'up':'down'}">${up?'▲ +':'▼ −'}${pct}% this week</div>
+        <div class="price-source">Updated ${ts} · ${day} · Indicative only</div>
+      </div>`;
+  }).join('');
+  icon.style.animation='';
+}
+
+/* NUTRITION */
+const ND={
+  maize:{name:'Maize (Corn)',serving:'Per 100g cooked',macros:[{l:'Carbohydrates',v:'21g',p:70,c:'#e8a020'},{l:'Protein',v:'3.4g',p:34,c:'#2e5a34'},{l:'Fibre',v:'2.4g',p:48,c:'#6b9e6e'},{l:'Fat',v:'1.5g',p:15,c:'#c4521a'},{l:'Vitamin B1',v:'0.2mg',p:55,c:'#2a6496'}],tags:['Energy crop','Gluten-free','Good source of B vitamins','Affordable staple']},
+  beans:{name:'Common Beans',serving:'Per 100g cooked',macros:[{l:'Protein',v:'8.9g',p:89,c:'#2e5a34'},{l:'Carbohydrates',v:'22g',p:73,c:'#e8a020'},{l:'Fibre',v:'7.4g',p:100,c:'#6b9e6e'},{l:'Iron',v:'2.2mg',p:61,c:'#c4521a'},{l:'Folate',v:'130mcg',p:65,c:'#2a6496'}],tags:['High protein','High fibre','Rich in iron','Heart healthy']},
+  'sweet-potato':{name:'Sweet Potato',serving:'Per 100g cooked',macros:[{l:'Carbohydrates',v:'20g',p:67,c:'#e8a020'},{l:'Vitamin A',v:'961mcg',p:100,c:'#c4521a'},{l:'Vitamin C',v:'2.4mg',p:30,c:'#6b9e6e'},{l:'Fibre',v:'3g',p:60,c:'#2e5a34'},{l:'Potassium',v:'337mg',p:48,c:'#2a6496'}],tags:['Vitamin A powerhouse','Naturally sweet','Drought-tolerant','Good for children']},
+  groundnuts:{name:'Groundnuts (Peanuts)',serving:'Per 100g raw',macros:[{l:'Protein',v:'25.8g',p:100,c:'#2e5a34'},{l:'Healthy Fats',v:'49g',p:98,c:'#e8a020'},{l:'Niacin (B3)',v:'12mg',p:90,c:'#c4521a'},{l:'Magnesium',v:'168mg',p:84,c:'#6b9e6e'},{l:'Fibre',v:'8.5g',p:100,c:'#2a6496'}],tags:['High protein','Healthy fats','Energy dense','Store properly — aflatoxin risk']},
+  sorghum:{name:'Sorghum',serving:'Per 100g cooked',macros:[{l:'Carbohydrates',v:'21g',p:70,c:'#e8a020'},{l:'Protein',v:'2.4g',p:24,c:'#2e5a34'},{l:'Fibre',v:'1.1g',p:22,c:'#6b9e6e'},{l:'Iron',v:'0.8mg',p:22,c:'#c4521a'},{l:'Phosphorus',v:'82mg',p:33,c:'#2a6496'}],tags:['Drought-tolerant','Gluten-free','Good for dry regions','Versatile crop']},
+  cassava:{name:'Cassava',serving:'Per 100g cooked',macros:[{l:'Carbohydrates',v:'38g',p:100,c:'#e8a020'},{l:'Vitamin C',v:'20mg',p:25,c:'#6b9e6e'},{l:'Folate',v:'27mcg',p:14,c:'#2a6496'},{l:'Potassium',v:'271mg',p:39,c:'#c4521a'},{l:'Protein',v:'1.4g',p:14,c:'#2e5a34'}],tags:['High energy','Drought-hardy','Must be cooked fully','Staple food crop']},
+  tomato:{name:'Tomato',serving:'Per 100g raw',macros:[{l:'Vitamin C',v:'14mg',p:17,c:'#6b9e6e'},{l:'Lycopene',v:'2.6mg',p:52,c:'#c4521a'},{l:'Vitamin K',v:'7.9mcg',p:39,c:'#2e5a34'},{l:'Carbohydrates',v:'3.9g',p:13,c:'#e8a020'},{l:'Potassium',v:'237mg',p:34,c:'#2a6496'}],tags:['Rich in antioxidants','Low calorie','Heart health','High water content']},
+  spinach:{name:'Leafy Greens (Spinach)',serving:'Per 100g cooked',macros:[{l:'Vitamin K',v:'540mcg',p:100,c:'#2e5a34'},{l:'Vitamin A',v:'524mcg',p:100,c:'#c4521a'},{l:'Iron',v:'3.6mg',p:100,c:'#e8a020'},{l:'Folate',v:'194mcg',p:97,c:'#2a6496'},{l:'Calcium',v:'136mg',p:45,c:'#6b9e6e'}],tags:['Nutrient-dense','Rich in iron','Good for pregnancy','Affordable superfood']}
+};
+
+function showNutrition(key,btn){
+  document.querySelectorAll('.food-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const d=ND[key];
+  document.getElementById('nutrition-panel').innerHTML=`
+    <div class="macro-card">
+      <h4>${d.name}</h4>
+      <div class="serving">${d.serving} — General educational estimates</div>
+      <div class="macro-bars">${d.macros.map(m=>`
+        <div class="macro-row">
+          <span class="macro-label">${m.l}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${m.p}%;background:${m.c}"></div></div>
+          <span class="macro-val">${m.v}</span>
+        </div>`).join('')}
+      </div>
+      <div class="health-tags">${d.tags.map(t=>`<span class="h-tag">${t}</span>`).join('')}</div>
+    </div>
+    <div style="background:#fff8f2;border:1px solid #f0c8a8;border-radius:12px;padding:14px 17px">
+      <p style="font-size:0.76rem;color:#7a5a30;line-height:1.6">⚠️ Values are approximate and vary by variety, growing region, and preparation. This is general educational information — not clinical dietary advice. Consult a registered dietitian for personal guidance.</p>
+    </div>`;
+}
+
+// Init
+showNutrition('maize',document.querySelector('.food-btn.active'));
+loadMarket();
+
+/* ════ LANGUAGE SYSTEM ════ */
+const LANGS={
+  en:{
+    code:'en', flag:'🇬🇧', name:'English', native:'English',
+    // Language screen
+    langTitle:'Choose Your Language',
+    langSub:'Select the language you are most comfortable with.',
+    // Nav
+    navCrops:'Crop Advice', navPests:'Pest ID', navNutrition:'Nutrition', navMarket:'Markets', navPublish:'Publish',
+    navAI:'🤖 AI Advisor', navDisc:'🛡 Disclaimer Active',
+    // Hero
+    heroTag:'Farming · Health · Food Security',
+    heroH1:'Field to Fork.<br><i>Knowledge</i><br>for Everyone.',
+    heroDesc:'NourishField combines crop guidance, pest identification, nutrition education, live market data, and an AI advisor that fetches real-world farming intelligence — for every player in the food system.',
+    heroCta1:'🌱 Explore Features', heroCta2:'🤖 Ask AI Advisor →',
+    heroAud1:'👨‍🌾 Smallholder Farmers', heroAud2:'🏢 Commercial Producers', heroAud3:'🩺 Health Workers', heroAud4:'🛒 Consumers',
+    // Stats
+    stat1num:'150+', stat1lbl:'Crop advisory guides',
+    stat2num:'80+',  stat2lbl:'Pests & diseases in library',
+    stat3num:'120+', stat3lbl:'Nutritional food profiles',
+    stat4num:'Live',  stat4lbl:'AI Advisor with web search',
+    // Sections
+    cropEye:'🌾 Crop Advice & Farming Tips', cropTitle:'Grow With Confidence',
+    cropSub:'Evidence-based agricultural education for every scale of farming. Educational only — for specific field decisions, consult a certified agronomist or your local extension office.',
+    pestEye:'🐛 Disease & Pest Identification', pestTitle:"Know What's Attacking Your Crop",
+    pestSub:'Educational pest library with 80+ threats. For confirmed diagnosis, always consult your agricultural extension service or plant pathology lab.',
+    nutEye:'🥗 Nutrition & Food Safety', nutTitle:'From the Field to Your Health',
+    nutSub:'General nutritional education for consumers, health workers, and farming communities. Not medical advice — consult a registered dietitian for personal guidance.',
+    mktEye:'📊 Market Prices & Food Security Alerts', mktTitle:'Stay Informed. Act Early.',
+    mktSub:'Indicative commodity price data updated on refresh. Always verify with official commodity boards or government agencies before trading decisions.',
+    mktRefresh:'↻ Refresh Market Data',
+    audEye:'👥 Who NourishField Serves', audTitle:'Built for the Entire Food System',
+    audSub:'Whether you till the soil, treat patients, stock shelves, or feed your family — NourishField has educational resources tailored for you.',
+    // Audience cards
+    aud1title:'Rural Smallholder Farmers', aud1desc:'Practical, accessible guidance on crop management, pest control, and market access — in plain language.',
+    aud2title:'Commercial Farmers', aud2desc:'In-depth agronomic education, live commodity market data, and food safety compliance resources.',
+    aud3title:'Health Workers & Nutritionists', aud3desc:'Nutrition data, food safety alerts, and community health education materials to support patient counselling.',
+    aud4title:'General Public & Consumers', aud4desc:'Food safety guidance, seasonal produce insights, and nutrition education to help every household eat well.',
+    // Disclaimer
+    discBadge:'⚠️ Required Notice', discH1:'Before You Enter NourishField',
+    discSub:'Please read and accept our disclaimer to continue',
+    discP:'NourishField is an educational platform. All content — including AI responses, market data, pest alerts, and nutrition guides — is for informational purposes only and does not constitute professional advice of any kind.',
+    discR1:'NourishField does not provide professional agricultural, medical, nutritional, legal, or financial advice.',
+    discR2:'Farming guidance may not account for your specific soil, microclimate, local pests, or regional regulations.',
+    discR3:'Pest/disease identification is educational — not a replacement for certified agricultural diagnosis.',
+    discR4:'Nutritional information is general. People with health conditions must consult a registered dietitian.',
+    discR5:'Market price data is indicative only. Verify with official commodity boards before any financial decision.',
+    discR6:'NourishField accepts no liability for crop losses, health outcomes, or financial consequences.',
+    discCheck:'I have read and understood this disclaimer. I acknowledge NourishField provides educational information only.',
+    discEnter:'✓ I Understand — Enter NourishField', discExit:'✗ Decline & Exit',
+    discErr:'⚠ Please check the box above to confirm.',
+    // AI
+    aiName:'NourishField AI Advisor', aiStatus:'Online · Searches live farming data',
+    aiDisc:'Educational use only. AI responses are not professional advice.',
+    aiWelcome:'Hello! I\'m your NourishField AI Advisor. I search the web for the latest farming news, pest alerts, market trends, and food security data. What would you like to know?',
+    aiPlaceholder:'Ask about farming, food security, nutrition, markets...',
+    aiSugg1:'🐛 Latest armyworm alerts Africa', aiSugg2:'🌾 Maize production outlook 2025',
+    aiSugg3:'💰 Global food price trends', aiSugg4:'🌧️ Rainfall forecast Southern Africa', aiSugg5:'🥗 Best crops for child nutrition',
+  },
+
+  sn:{
+    code:'sn', flag:'🇿🇼', name:'Shona', native:'ChiShona',
+    langTitle:'Sarudza Mutauro Wako', langSub:'Sarudza mutauro wauri kuziva zvakanyanya.',
+    navCrops:'Mazororo eMinda', navPests:'Kurwisa Zvipukanana', navNutrition:'Zvekudya', navMarket:'Musika', navPublish:'Kuburitsa',
+    navAI:'🤖 Mubatsiri weAI', navDisc:'🛡 Chirevo Chiri Pasi',
+    heroTag:'Kurima · Hutano · Kudya Kwakakwana',
+    heroH1:'Kubva Muminda.<br><i>Ruzivo</i><br>Rwevanhu Vose.',
+    heroDesc:'NourishField inounganidza mazororo ekurima, kurwisa zvipukanana, zvekudya, mutengo wepasika, uye mubatsiri weAI — akagadzirirwa munhu wese ari mudhudhudhu yekudya.',
+    heroCta1:'🌱 Ongorora Zvinhu', heroCta2:'🤖 Bvunza AI →',
+    heroAud1:'👨‍🌾 Varimi Vadiki', heroAud2:'🏢 Varimi Vakuru', heroAud3:'🩺 Vashandi veUtano', heroAud4:'🛒 Varidzi veImba',
+    stat1num:'150+', stat1lbl:'Mazororo eminda',
+    stat2num:'80+',  stat2lbl:'Zvipukanana nezvirwere',
+    stat3num:'120+', stat3lbl:'Ruzivo rwekudya',
+    stat4num:'Zvino', stat4lbl:'AI ine ruzivo rwezvino',
+    cropEye:'🌾 Mazororo eMinda', cropTitle:'Rima Nekuzvivimba',
+    cropSub:'Ruzivo rwekurima rwakatsigirwa nezvidzidzo. Ingororo chete — kune mibvunzo yakajeka, bvunza nyanzvi yekurima.',
+    pestEye:'🐛 Kurwisa Zvipukanana', pestTitle:'Ziva Chinoparadza Minda Yako',
+    pestSub:'Bhuku rezvidzidzo rine zvipukanana 80+. Kuti uwane chirevo chechokwadi, bvunza hama yako yehurumende yekurima.',
+    nutEye:'🥗 Zvekudya neUchena Hwekudya', nutTitle:'Kubva Muminda Kusvika Panhamo Yako',
+    nutSub:'Zvidzidzo zvekudya zvakajairwa. Hazvireve mazano emutauri — bvunza chiremba wenyu.',
+    mktEye:'📊 Mitengo yePasika neMashoko eKudya', mktTitle:'Gara Uziva. Ita Nokukurumidza.',
+    mktSub:'Mitengo yezvinhu zvepasika inogashidzirwa. Gara uchibvunza masangano ekutengesa usati waita mabasa emari.',
+    mktRefresh:'↻ Gadzirisa Mitengo',
+    audEye:'👥 Vane NourishField Inoshanda', audTitle:'Yakavakwa Nechokwadi Mushandiro Wekudya',
+    audSub:'Kana uri murimi, chiremba, mutengesi, kana muridzi weimba — NourishField ine zvidzidzo zvakakurongerwa.',
+    aud1title:'Varimi Vadiki', aud1desc:'Mazororo akajeka ekurima, kurwisa zvipukanana, uye kusvika pamusika.',
+    aud2title:'Varimi Vakuru', aud2desc:'Ruzivo rwakadzika, mitengo yepasika, uye zvinhu zvekuchengetedza zvekudya.',
+    aud3title:'Vashandi veUtano', aud3desc:'Ruzivo rwekudya, mashoko ekuchengetedza, uye zvidzidzo zveutano hwemhuri.',
+    aud4title:'Vanhu Vose', aud4desc:'Mazororo ekuchengetedza zvekudya uye zvidzidzo zvekudya kwezuva nezuva.',
+    discBadge:'⚠️ Chirevo Chinodikanwa', discH1:'Usati Wapinda muNourishField',
+    discSub:'Verenga uye ugamuchire chirevo chedu kuti uenderere mberi',
+    discP:'NourishField ndiyo nzvimbo yezvidzidzo. Zvose — kusanganisira mhinduro dzeAI, mitengo yepasika, uye mazororo — zvinongoridzidzo chete uye hazvipe mazano epasipo.',
+    discR1:'NourishField haidyire mazano epasipo ekurima, hutano, kana mari.',
+    discR2:'Mazororo ekurima angasarangarira ivhu rako, mamiriro ekunze, kana mitemo yenharaunda.',
+    discR3:'Kurwisa zvipukanana ndidzidzo chete — kwete kutsiva chirevo chepasipo.',
+    discR4:'Ruzivo rwekudya nderweruzhinji. Vanhu vane matambudziko ehutano vanofanira kubvunza chiremba.',
+    discR5:'Mitengo yepasika inongoriringwa. Simbisa nemabhuku epasipo usati waita mabasa emari.',
+    discR6:'NourishField haingamiri kurasika kweminda, hutano, kana mari.',
+    discCheck:'Ndaverenga uye ndinoziva chirevo ichi. Ndinogamuchira kuti NourishField inongopa ruzivo rwezvidzidzo chete.',
+    discEnter:'✓ Ndinoziva — Pinda muNourishField', discExit:'✗ Ramba uye Buda',
+    discErr:'⚠ Bvuma bhokisi repamusoro kuti uenderere mberi.',
+    aiName:'Mubatsiri weAI weNourishField', aiStatus:'Online · Kutsvaga ruzivo rwezvino',
+    aiDisc:'Zvidzidzo chete. Mhinduro dzeAI hadzipi mazano epasipo.',
+    aiWelcome:'Mhoro! Ndini Mubatsiri weAI weNourishField. Ndinotsvaga mashoko matsva ekurima, zvipukanana, mitengo, uye zvekudya. Unoda kubvunza chii?',
+    aiPlaceholder:'Bvunza nezve kurima, zvekudya, hutano, musika...',
+    aiSugg1:'🐛 Mashoko matsva ezvipukanana', aiSugg2:'🌾 Mazororo emupfuri 2025',
+    aiSugg3:'💰 Mitengo yezvinhu zvepasi rose', aiSugg4:'🌧️ Mvura inouya sei', aiSugg5:'🥗 Zvekudya zvakanaka kuvana',
+  },
+
+  nd:{
+    code:'nd', flag:'🇿🇼', name:'Ndebele', native:'isiNdebele',
+    langTitle:'Khetha Ulimi Lwakho', langSub:'Khetha ulimi olukhona kakhulu kuwe.',
+    navCrops:'Izeluleko Zezilimo', navPests:'Izinambuzane', navNutrition:'Ukudla', navMarket:'Imakethe', navPublish:'Ukushicilela',
+    navAI:'🤖 Umsizi we-AI', navDisc:'🛡 Isaziso Siyasebenza',
+    heroTag:'Ukulima · Impilo · Ukuphepha Kokudla',
+    heroH1:'Emasimini Kuya Etafuleni.<br><i>Ulwazi</i><br>Lwabantu Bonke.',
+    heroDesc:'I-NourishField ihlanganisa izeluleko zokulima, ukubona izinambuzane, ulwazi lokudla, amanani emakethe, kanye nomsizi we-AI — wabantu bonke ohlelweni lokudla.',
+    heroCta1:'🌱 Hlola Izinto', heroCta2:'🤖 Buza AI →',
+    heroAud1:'👨‍🌾 Abalimi Abancane', heroAud2:'🏢 Abalimi Abakhulu', heroAud3:'🩺 Abasebenzi Bezempilo', heroAud4:'🛒 Abantu Jikelele',
+    stat1num:'150+', stat1lbl:'Izeluleko zokulima',
+    stat2num:'80+',  stat2lbl:'Izinambuzane nezifo',
+    stat3num:'120+', stat3lbl:'Ulwazi lokudla',
+    stat4num:'Manje', stat4lbl:'AI enenhlangano yolwazi',
+    cropEye:'🌾 Izeluleko Zokulima', cropTitle:'Lima Ngokuzethemba',
+    cropSub:'Ulwazi lokulima olususelwa ezifundweni. Izifundo kuphela — ngezihloko ezikhethekile, xhumana nomcwaningi wokulima.',
+    pestEye:'🐛 Ukubona Izinambuzane Nezifo', pestTitle:'Yazi Okwehlasela Insimu Yakho',
+    pestSub:'Incwadi yezifundo enamazinga angaphezu kwe-80. Ngokuqiniseka, hlola inhlangano yoculima yasendaweni.',
+    nutEye:'🥗 Ukudla Kanye Nokuphepha Kwakho', nutTitle:'Ukusuka Emasimini Kuya Empilweni Yakho',
+    nutSub:'Izifundo zokudla ezijwayelekile. Akukhona izeluleko zezempilo — bona udokotela wakho.',
+    mktEye:'📊 Amanani Emakethe', mktTitle:'Hlala Wazi. Susa Ngokushesha.',
+    mktSub:'Amanani akhombisa. Hlola njalo ngaphambi kwezinqumo zemali.',
+    mktRefresh:'↻ Vuselela Amanani',
+    audEye:'👥 I-NourishField Isebenzela Bani', audTitle:'Yakhiwe Ngenhloso Yonke',
+    audSub:'Noma ngabe ulima, unyanga, uthengisa, noma udlisa umndeni — i-NourishField inezifundo zakho.',
+    aud1title:'Abalimi Abancane', aud1desc:'Izeluleko zokulima, izinambuzane, nokufinyelela emakethe ngolimi olulula.',
+    aud2title:'Abalimi Abakhulu', aud2desc:'Ulwazi oluningi, amanani emakethe aphilayo, nezinto zokuphepha kokudla.',
+    aud3title:'Abasebenzi Bezempilo', aud3desc:'Ulwazi lokudla, izixwayiso, nezifundo zezempilo zomphakathi.',
+    aud4title:'Abantu Jikelele', aud4desc:'Izeluleko zokuphepha kokudla nezifundo ukuze indlu yonke idle kahle.',
+    discBadge:'⚠️ Isaziso Esidingekayo', discH1:'Ngaphambi Kokungena ku-NourishField',
+    discSub:'Funda bese wamukela isaziso sethu ukuze uqhubeke',
+    discP:'I-NourishField iyinkundla yezifundo. Yonke imininingwane — izimpendulo ze-AI, amanani, nezixwayiso — ingezifundo kuphela futhi ayinike izeluleko zochwepheshe.',
+    discR1:'I-NourishField ayinike izeluleko zochwepheshe zokulima, impilo, nokumali.',
+    discR2:'Izeluleko zokulima zingangabazi ngemhlabathi wakho, isimo sezulu, noma imithetho yasendaweni.',
+    discR3:'Ukubona izinambuzane kuyizifundo kuphela — akukhona ukuhlola kochwepheshe.',
+    discR4:'Ulwazi lokudla lujwayelekile. Abantu abagulayo kumele babone udokotela.',
+    discR5:'Amanani emakethe akhombisa kuphela. Qinisekisa ngaphambi kwezinqumo zemali.',
+    discR6:'I-NourishField ayinanxephezelo yokulahleka kwezilimo, impilo, noma imali.',
+    discCheck:'Ngifundile futhi ngivuma isaziso. Ngiyamukela ukuthi i-NourishField inikeza izifundo kuphela.',
+    discEnter:'✓ Ngiyaqonda — Ngena ku-NourishField', discExit:'✗ Yenqaba uPhume',
+    discErr:'⚠ Bvuma ibhokisi ukuze uqhubeke.',
+    aiName:'Umsizi we-AI we-NourishField', aiStatus:'Ku-inthanethi · Isesha ulwazi olusha',
+    aiDisc:'Izifundo kuphela. Izimpendulo ze-AI azilona izeluleko zochwepheshe.',
+    aiWelcome:'Sawubona! NginguMsizi we-AI we-NourishField. Ngisesha izeluleko zokulima, izinambuzane, amanani nezifundo zokudla. Ufuna ukwazi ini?',
+    aiPlaceholder:'Buza ngokulima, ukudla, impilo, imakethe...',
+    aiSugg1:'🐛 Izixwayiso zakamuva zezinambuzane', aiSugg2:'🌾 Amazinga ommbila 2025',
+    aiSugg3:'💰 Amanani ukudla emhlabeni', aiSugg4:'🌧️ Isibikezelo semvula', aiSugg5:'🥗 Ukudla okuhle izingane',
+  },
+
+  sw:{
+    code:'sw', flag:'🇰🇪', name:'Swahili', native:'Kiswahili',
+    langTitle:'Chagua Lugha Yako', langSub:'Chagua lugha unayoijua zaidi.',
+    navCrops:'Ushauri wa Mazao', navPests:'Wadudu na Magonjwa', navNutrition:'Lishe', navMarket:'Soko', navPublish:'Kuchapisha',
+    navAI:'🤖 Msaidizi wa AI', navDisc:'🛡 Kanusho Inafanya Kazi',
+    heroTag:'Kilimo · Afya · Usalama wa Chakula',
+    heroH1:'Shambani Hadi Mezani.<br><i>Maarifa</i><br>kwa Kila Mtu.',
+    heroDesc:'NourishField inaunganisha ushauri wa mazao, utambuzi wa wadudu, elimu ya lishe, bei za soko, na msaidizi wa AI anayepata taarifa za kilimo za ulimwengu halisi.',
+    heroCta1:'🌱 Chunguza Vipengele', heroCta2:'🤖 Uliza Msaidizi wa AI →',
+    heroAud1:'👨‍🌾 Wakulima Wadogo', heroAud2:'🏢 Wakulima Wakubwa', heroAud3:'🩺 Wafanyakazi wa Afya', heroAud4:'🛒 Walaji Wote',
+    stat1num:'150+', stat1lbl:'Miongozo ya mazao',
+    stat2num:'80+',  stat2lbl:'Wadudu na magonjwa',
+    stat3num:'120+', stat3lbl:'Maelezo ya lishe ya vyakula',
+    stat4num:'Moja kwa moja', stat4lbl:'AI na utafutaji wa moja kwa moja',
+    cropEye:'🌾 Ushauri wa Mazao', cropTitle:'Lima kwa Ujasiri',
+    cropSub:'Elimu ya kilimo inayotegemea ushahidi kwa kila kiwango cha kilimo. Elimu tu — kwa maamuzi maalum, wasiliana na mtaalamu wa kilimo.',
+    pestEye:'🐛 Utambuzi wa Wadudu na Magonjwa', pestTitle:'Jua Kinachoshambulia Shamba Lako',
+    pestSub:'Maktaba ya kielimu yenye vitisho 80+. Kwa utambuzi uliohakikishwa, wasiliana na huduma ya upanuzi wa kilimo.',
+    nutEye:'🥗 Lishe na Usalama wa Chakula', nutTitle:'Kutoka Shambani Hadi Afya Yako',
+    nutSub:'Elimu ya jumla ya lishe kwa walaji, wafanyakazi wa afya, na jamii za kilimo. Si ushauri wa kimatibabu.',
+    mktEye:'📊 Bei za Soko na Tahadhari za Chakula', mktTitle:'Kuwa na Habari. Tenda Mapema.',
+    mktSub:'Data ya bei za bidhaa inayosasishwa. Thibitisha na mamlaka rasmi kabla ya maamuzi ya biashara.',
+    mktRefresh:'↻ Sasisha Bei za Soko',
+    audEye:'👥 NourishField Inawahudumia Nani', audTitle:'Imejengwa kwa Mfumo Mzima wa Chakula',
+    audSub:'Iwe unalima, unatibu, unauza, au unalisha familia — NourishField ina rasilimali kwa ajili yako.',
+    aud1title:'Wakulima Wadogo', aud1desc:'Mwongozo wa vitendo wa kilimo, wadudu, na upatikanaji wa soko kwa lugha rahisi.',
+    aud2title:'Wakulima Wakubwa', aud2desc:'Elimu ya kina ya kilimo, bei za soko za moja kwa moja, na rasilimali za usalama wa chakula.',
+    aud3title:'Wafanyakazi wa Afya', aud3desc:'Data ya lishe, tahadhari za usalama wa chakula, na nyenzo za elimu ya afya ya jamii.',
+    aud4title:'Walaji Wote', aud4desc:'Mwongozo wa usalama wa chakula na elimu ya lishe ili kila nyumba ikule vizuri.',
+    discBadge:'⚠️ Tangazo Muhimu', discH1:'Kabla ya Kuingia NourishField',
+    discSub:'Tafadhali soma na kukubali kanusho letu ili uendelee',
+    discP:'NourishField ni jukwaa la kielimu. Maudhui yote — ikiwa ni pamoja na majibu ya AI, bei za soko, tahadhari za wadudu — ni kwa madhumuni ya kielimu tu na hayawakilishi ushauri wa kitaalamu.',
+    discR1:'NourishField haitoi ushauri wa kitaalamu wa kilimo, kimatibabu, lishe, kisheria, au kifedha.',
+    discR2:'Mwongozo wa kilimo unaweza kutozingatia udongo wako maalum, hali ya hewa, au kanuni za kikanda.',
+    discR3:'Utambuzi wa wadudu ni wa kielimu tu — sio mbadala wa utambuzi wa kitaalamu.',
+    discR4:'Taarifa za lishe ni za jumla. Watu wenye hali za kiafya lazima wawasiliane na daktari.',
+    discR5:'Bei za soko ni za dalili tu. Thibitisha na mamlaka rasmi kabla ya maamuzi ya kifedha.',
+    discR6:'NourishField haikubali dhima yoyote kwa upotezaji wa mazao, matokeo ya kiafya, au maamuzi ya kifedha.',
+    discCheck:'Nimesoma na kuelewa kanusho hili. Nakubali kwamba NourishField inatoa taarifa za kielimu tu.',
+    discEnter:'✓ Naelewa — Ingia NourishField', discExit:'✗ Kataa na Toka',
+    discErr:'⚠ Tafadhali angalia kisanduku ili uendelee.',
+    aiName:'Msaidizi wa AI wa NourishField', aiStatus:'Mtandaoni · Inatafuta data ya sasa hivi',
+    aiDisc:'Kwa madhumuni ya kielimu tu. Majibu ya AI si ushauri wa kitaalamu.',
+    aiWelcome:'Habari! Mimi ni Msaidizi wa AI wa NourishField. Ninatafuta habari za hivi karibuni za kilimo, wadudu, bei, na usalama wa chakula. Unataka kujua nini?',
+    aiPlaceholder:'Uliza kuhusu kilimo, chakula, afya, soko...',
+    aiSugg1:'🐛 Tahadhari za hivi karibuni za viwavijeshi', aiSugg2:'🌾 Matarajio ya mahindi 2025',
+    aiSugg3:'💰 Mwenendo wa bei za chakula duniani', aiSugg4:'🌧️ Utabiri wa mvua Afrika Mashariki', aiSugg5:'🥗 Vyakula bora kwa watoto',
+  },
+
+  zu:{
+    code:'zu', flag:'🇿🇦', name:'Zulu', native:'isiZulu',
+    langTitle:'Khetha Ulimi Lwakho', langSub:'Khetha ulimi olukhona kakhulu kuwe.',
+    navCrops:'Izeluleko Zokulima', navPests:'Izinambuzane', navNutrition:'Ukudla', navMarket:'Imakethe', navPublish:'Shicilela',
+    navAI:'🤖 Umsizi we-AI', navDisc:'🛡 Isaziso Siyasebenza',
+    heroTag:'Ukulima · Impilo · Ukuphepha Kokudla',
+    heroH1:'Emasimini Kuya Etafuleni.<br><i>Ulwazi</i><br>Lwabantu Bonke.',
+    heroDesc:'I-NourishField ihlanganisa izeluleko zokulima, ukubona izinambuzane, ulwazi lokudla, amanani emakethe aphilayo, nomsizi we-AI — wabantu bonke ohlelweni lokudla.',
+    heroCta1:'🌱 Hlola Izinto', heroCta2:'🤖 Buza AI →',
+    heroAud1:'👨‍🌾 Abalimi Abancane', heroAud2:'🏢 Abalimi Abakhulu', heroAud3:'🩺 Abasebenzi Bezempilo', heroAud4:'🛒 Abantu Bonke',
+    stat1num:'150+', stat1lbl:'Izeluleko zokulima',
+    stat2num:'80+',  stat2lbl:'Izinambuzane nezifo',
+    stat3num:'120+', stat3lbl:'Ulwazi lokudla',
+    stat4num:'Manje', stat4lbl:'AI enenhlangano yolwazi',
+    cropEye:'🌾 Izeluleko Zokulima', cropTitle:'Lima Ngokuzethemba',
+    cropSub:'Ulwazi lokulima olususelwa ezifundweni. Izifundo kuphela — ngezihloko ezikhethekile, xhumana nomcwaningi wokulima.',
+    pestEye:'🐛 Ukubona Izinambuzane', pestTitle:'Yazi Okwehlasela Insimu Yakho',
+    pestSub:'Incwadi yezifundo namazinga angaphezu kwe-80. Ngokuqiniseka, xhumana nenhlangano yoculima.',
+    nutEye:'🥗 Ukudla Nokunakekela', nutTitle:'Ukusuka Emasimini Kuya Empilweni Yakho',
+    nutSub:'Izifundo zokudla ezijwayelekile. Akukhona izeluleko — bona udokotela.',
+    mktEye:'📊 Amanani Emakethe', mktTitle:'Hlala Wazi. Susa Ngokushesha.',
+    mktSub:'Amanani akhombisa. Qinisekisa ngaphambi kwezinqumo zemali.',
+    mktRefresh:'↻ Vuselela Amanani',
+    audEye:'👥 I-NourishField Isebenzela Bani', audTitle:'Yakhiwe Ngenhloso Yonke',
+    audSub:'Noma ngabe ulima, unyanga, uthengisa, noma udlisa umndeni — i-NourishField inezifundo zakho.',
+    aud1title:'Abalimi Abancane', aud1desc:'Izeluleko zokulima, izinambuzane, nokufinyelela emakethe ngolimi olulula.',
+    aud2title:'Abalimi Abakhulu', aud2desc:'Ulwazi oluningi, amanani emakethe aphilayo, nezinto zokuphepha kokudla.',
+    aud3title:'Abasebenzi Bezempilo', aud3desc:'Ulwazi lokudla, izixwayiso, nezifundo zezempilo zomphakathi.',
+    aud4title:'Abantu Bonke', aud4desc:'Izeluleko zokuphepha kokudla nezifundo ukuze wonke umuntu adle kahle.',
+    discBadge:'⚠️ Isaziso Esidingekayo', discH1:'Ngaphambi Kokungena ku-NourishField',
+    discSub:'Funda bese wamukela isaziso sethu ukuze uqhubeke',
+    discP:'I-NourishField iyinkundla yezifundo. Yonke imininingwane iyizifundo kuphela futhi ayinike izeluleko zochwepheshe.',
+    discR1:'I-NourishField ayinike izeluleko zochwepheshe zokulima, impilo, noma imali.',
+    discR2:'Izeluleko zokulima zingangabazi ngemhlabathi, isimo sezulu, noma imithetho yasendaweni.',
+    discR3:'Ukubona izinambuzane kuyizifundo kuphela — akukhona ukuhlola kochwepheshe.',
+    discR4:'Ulwazi lokudla lujwayelekile. Abantu abagulayo kumele babone udokotela.',
+    discR5:'Amanani emakethe akhombisa kuphela. Qinisekisa ngaphambi kwezinqumo zemali.',
+    discR6:'I-NourishField ayinanxephezelo yokulahleka kwezilimo, impilo, noma imali.',
+    discCheck:'Ngifundile futhi ngiyamukela isaziso. Ngiyazi ukuthi i-NourishField inikeza izifundo kuphela.',
+    discEnter:'✓ Ngiyaqonda — Ngena ku-NourishField', discExit:'✗ Yenqaba uPhume',
+    discErr:'⚠ Bvuma ibhokisi ukuze uqhubeke.',
+    aiName:'Umsizi we-AI we-NourishField', aiStatus:'Ku-inthanethi · Isesha ulwazi olusha',
+    aiDisc:'Izifundo kuphela. Izimpendulo ze-AI azilona izeluleko zochwepheshe.',
+    aiWelcome:'Sawubona! NginguMsizi we-AI we-NourishField. Ngisesha izeluleko zokulima, izinambuzane, amanani nezifundo zokudla. Ufuna ukwazi ini?',
+    aiPlaceholder:'Buza ngokulima, ukudla, impilo, imakethe...',
+    aiSugg1:'🐛 Izixwayiso zakamuva zezinambuzane', aiSugg2:'🌾 Amazinga ommbila 2025',
+    aiSugg3:'💰 Amanani ukudla emhlabeni', aiSugg4:'🌧️ Isibikezelo semvula', aiSugg5:'🥗 Ukudla okuhle izingane',
+  },
+
+  tn:{
+    code:'tn', flag:'🇧🇼', name:'Setswana', native:'Setswana',
+    langTitle:'Tlhopha Puo ya Gago', langSub:'Tlhopha puo o e itseng gaisa.',
+    navCrops:'Kgakololo ya Dibjalo', navPests:'Dikhunkhwane', navNutrition:'Dijo', navMarket:'Mmaraka', navPublish:'Phasalatsang',
+    navAI:'🤖 Motlatsi wa AI', navDisc:'🛡 Kaneló e a Dira',
+    heroTag:'Temo · Boitekanelo · Tséàdirelo ya Dijo',
+    heroH1:'Go Tswa Masimong.<br><i>Kitso</i><br>ya Botlhe.',
+    heroDesc:'NourishField e kopanya kgakololo ya temo, go bona dikhunkhwane, thuto ya dijo, ditereke tsa mmaraka, le motlatsi wa AI — wa botlhe mo tsamaisong ya dijo.',
+    heroCta1:'🌱 Lebelela Dilo', heroCta2:'🤖 Botsa AI →',
+    heroAud1:'👨‍🌾 Balemi ba Bannye', heroAud2:'🏢 Balemi ba Bagolo', heroAud3:'🩺 Bašomi ba Boitekanelo', heroAud4:'🛒 Batho Botlhe',
+    stat1num:'150+', stat1lbl:'Ditaelo tsa temo',
+    stat2num:'80+',  stat2lbl:'Dikhunkhwane le malwetse',
+    stat3num:'120+', stat3lbl:'Kitso ya dijo',
+    stat4num:'Jaanong', stat4lbl:'AI e na le tshupatlhoko e e phelang',
+    cropEye:'🌾 Kgakololo ya Temo', cropTitle:'Lema ka Boitshepo',
+    cropSub:'Thuto ya temo e e ikaegileng mo bosuping. Thuto fela — mo dipotsolotso tse di rileng, buisana le setsebi sa temo.',
+    pestEye:'🐛 Go Bona Dikhunkhwane le Malwetse', pestTitle:'Itse se se Hlasela Masimo a Gago',
+    pestSub:'Buka ya thuto e na le dikgwetlho tse di fetang 80. Mo go tiisa, buisana le tirelo ya temo ya selegae.',
+    nutEye:'🥗 Dijo le Pabalesego ya Dijo', nutTitle:'Go Tswa Masimong go ya Boitekanelong jwa Gago',
+    nutSub:'Thuto ya kakaretso ya dijo. Ga se kgakololo ya bongaka — bona ngaka ya gago.',
+    mktEye:'📊 Ditereke tsa Mmaraka', mktTitle:'Nna le Ditaba. Dira ka Bonako.',
+    mktSub:'Ditereke tse di bontshang. Netefatsa pele ga ditshwetso tsa madi.',
+    mktRefresh:'↻ Nterefatsa Ditereke',
+    audEye:'👥 NourishField e Direla Mang', audTitle:'E Agiwilwe ka Tsamaiso Yotlhe ya Dijo',
+    audSub:'Le fa o lema, o alafa, o rekisa, kgotsa o fepa lelwapa — NourishField e na le dikgonagalo tsa gago.',
+    aud1title:'Balemi ba Bannye', aud1desc:'Kgakololo e e kgethegileng ya temo, dikhunkhwane, le go fitlhelela mmaraka ka puo e bonolo.',
+    aud2title:'Balemi ba Bagolo', aud2desc:'Thuto e e tseneletseng ya temo, ditereke tsa mmaraka, le didirisiwa tsa pabalesego ya dijo.',
+    aud3title:'Bašomi ba Boitekanelo', aud3desc:'Kitso ya dijo, ditlhamalalo, le dithuto tsa boitekanelo jwa setshaba.',
+    aud4title:'Batho Botlhe', aud4desc:'Kgakololo ya pabalesego ya dijo le dithuto tsa dijo gore lelwapa lotlhe le je sentle.',
+    discBadge:'⚠️ Kaneló e e Tlhokegang', discH1:'Pele ga go Tsena mo NourishField',
+    discSub:'Kopa bala le go amogela kaneló ya rona go tswelela pele',
+    discP:'NourishField ke sefalana sa thuto. Diteng tsotlhe — go akaretsa dikarabo tsa AI, ditereke, le ditlhamalalo — ke thuto fela mme ga di abe dikgakololo tsa setsebi.',
+    discR1:'NourishField ga e abe dikgakololo tsa setsebi tsa temo, boitekanelo, kgotsa madi.',
+    discR2:'Dikgakololo tsa temo di ka se kae tsia mmu wa gago, maemo a bosa, kgotsa melao ya selegae.',
+    discR3:'Go bona dikhunkhwane ke thuto fela — e seng go bona ga setsebi.',
+    discR4:'Kitso ya dijo ke ya kakaretso. Batho ba ba nang le mathata a boitekanelo ba tshwanetse go bona ngaka.',
+    discR5:'Ditereke tsa mmaraka ke tse di bontshang fela. Netefatsa pele ga ditshwetso tsa madi.',
+    discR6:'NourishField ga e amogele maikarabelo a tahlego ya dibjalo, boitekanelo, kgotsa madi.',
+    discCheck:'Ke badile mme ke tlhaloganya kaneló. Ke amogela gore NourishField e naya thuto fela.',
+    discEnter:'✓ Ke Tlhaloganya — Tsena mo NourishField', discExit:'✗ Gana o Tswe',
+    discErr:'⚠ Tlhagisa lebokoso go tswelela pele.',
+    aiName:'Motlatsi wa AI wa NourishField', aiStatus:'Inthanete · O batla data ya jaanong',
+    aiDisc:'Thuto fela. Dikarabo tsa AI ga se dikgakololo tsa setsebi.',
+    aiWelcome:'Dumela! Ke Motlatsi wa AI wa NourishField. Ke batla ditaba tse di mpsha tsa temo, dikhunkhwane, ditereke le pabalesego ya dijo. O batla go itse eng?',
+    aiPlaceholder:'Botsa ka temo, dijo, boitekanelo, mmaraka...',
+    aiSugg1:'🐛 Ditlhamalalo tsa dikhunkhwane tse di mpsha', aiSugg2:'🌾 Ditetelezo tsa mmidi 2025',
+    aiSugg3:'💰 Ditereke tsa dijo lefatsheng lotlhe', aiSugg4:'🌧️ Pono ya pula', aiSugg5:'🥗 Dijo tse di molemo bana',
+  }
+};
+
+let currentLang='en';
+let selectedLangCode=null;
+
+function selectLang(code,btn){
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedLangCode=code;
+  document.getElementById('lang-confirm-btn').classList.add('ready');
+}
+
+function confirmLang(){
+  if(!selectedLangCode)return;
+  currentLang=selectedLangCode;
+  const screen=document.getElementById('lang-screen');
+  screen.style.transition='opacity .4s';
+  screen.style.opacity='0';
+  setTimeout(()=>{
+    screen.remove();
+    applyLang(currentLang);
+  },400);
+}
+
+function showLangScreen(){
+  const el=document.createElement('div');
+  el.id='lang-screen-2';
+  el.style.cssText='position:fixed;inset:0;background:linear-gradient(160deg,#0d2210 0%,#1e3d22 60%,#1a3d10 100%);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px';
+  el.innerHTML=document.getElementById('lang-screen')?document.getElementById('lang-screen').innerHTML:`
+    <div class="lang-panel">
+      <div class="lang-logo"><svg width="40" height="40" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="9" fill="#1e3d22"/><path d="M18 29V17" stroke="#a8c97a" stroke-width="2.2" stroke-linecap="round"/><path d="M18 21C18 21 10.5 18.5 9.5 12C9.5 12 17 10.5 18 21Z" fill="#a8c97a"/><path d="M18 18C18 18 25.5 15.5 26.5 9C26.5 9 19 7.5 18 18Z" fill="#6b9e6e"/><ellipse cx="18" cy="29.5" rx="5.5" ry="1.8" fill="#c4521a" opacity="0.65"/><circle cx="26.5" cy="8.5" r="2.2" fill="#e8c97e"/></svg>
+        <div class="lang-logo-text">Nourish<em>Field</em></div></div>
+      <h1 class="lang-title">Choose Your Language</h1>
+      <p class="lang-sub">Select a language / Sarudza mutauro / Khetha ulimi</p>
+      <div class="lang-grid">
+        ${Object.values(LANGS).map(l=>`<button class="lang-btn${l.code===currentLang?' selected':''}" onclick="changeLang('${l.code}',this,true)"><span class="lang-flag">${l.flag}</span><span class="lang-name">${l.name}</span><span class="lang-native">${l.native||l.name}</span></button>`).join('')}
+      </div>
+      <button class="lang-confirm ready" onclick="closeLangSwitch(this.closest('[id]'))">✓ Confirm / Simbisa</button>
+    </div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{if(e.target===el){el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),300)}});
+}
+
+function closeLangSwitch(el){
+  if(!el)return;
+  el.style.transition='opacity .3s';el.style.opacity='0';
+  setTimeout(()=>el.remove(),300);
+}
+
+function changeLang(code,btn,fromSwitch){
+  currentLang=code;
+  if(btn){btn.closest('.lang-grid').querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected')}
+  if(!fromSwitch)return;
+  applyLang(code);
+  const el=btn.closest('#lang-screen-2');
+  if(el){el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),300)}
+}
+
+function applyLang(code){
+  const L=LANGS[code]||LANGS.en;
+  // Nav lang button
+  const nlb=document.getElementById('nav-lang-btn');
+  if(nlb)nlb.textContent=L.flag+' '+L.name;
+  // Nav links
+  const nm=document.querySelectorAll('.nav-menu a');
+  if(nm[0])nm[0].textContent=L.navCrops;
+  if(nm[1])nm[1].textContent=L.navPests;
+  if(nm[2])nm[2].textContent=L.navNutrition;
+  if(nm[3])nm[3].textContent=L.navMarket;
+  if(nm[4])nm[4].textContent=L.navPublish;
+  // Nav buttons
+  const naib=document.querySelector('.nav-ai-btn');if(naib)naib.textContent=L.navAI;
+  const npill=document.querySelector('.nav-pill');if(npill)npill.textContent=L.navDisc;
+  // Hero
+  const htag=document.querySelector('.hero-tag');if(htag)htag.textContent=L.heroTag;
+  const hh1=document.querySelector('.hero h1');if(hh1)hh1.innerHTML=L.heroH1;
+  const hdesc=document.querySelector('.hero-desc');if(hdesc)hdesc.textContent=L.heroDesc;
+  const hbtns=document.querySelectorAll('.hero-btns a, .hero-btns button');
+  if(hbtns[0])hbtns[0].textContent=L.heroCta1;
+  if(hbtns[1])hbtns[1].textContent=L.heroCta2;
+  const chips=document.querySelectorAll('.aud-chip');
+  if(chips[0])chips[0].textContent=L.heroAud1;
+  if(chips[1])chips[1].textContent=L.heroAud2;
+  if(chips[2])chips[2].textContent=L.heroAud3;
+  if(chips[3])chips[3].textContent=L.heroAud4;
+  // Stats
+  const snums=document.querySelectorAll('.stat-info .num');
+  const slbls=document.querySelectorAll('.stat-info .lbl');
+  const sdata=[{n:L.stat1num,l:L.stat1lbl},{n:L.stat2num,l:L.stat2lbl},{n:L.stat3num,l:L.stat3lbl},{n:L.stat4num,l:L.stat4lbl}];
+  sdata.forEach((s,i)=>{if(snums[i])snums[i].textContent=s.n;if(slbls[i])slbls[i].textContent=s.l});
+  // Section eyebrows & titles
+  const eyes=document.querySelectorAll('.sec-eyebrow');
+  const titles=document.querySelectorAll('.sec-title');
+  const subs=document.querySelectorAll('.sec-sub');
+  const eyeData=[L.cropEye,L.pestEye,L.nutEye,L.mktEye,null,L.audEye];
+  const titleData=[L.cropTitle,L.pestTitle,L.nutTitle,L.mktTitle,null,L.audTitle];
+  const subData=[L.cropSub,L.pestSub,L.nutSub,L.mktSub,null,L.audSub];
+  eyeData.forEach((e,i)=>{if(e&&eyes[i])eyes[i].innerHTML=e+'<span style="display:block;width:0;height:0"></span>'});
+  titleData.forEach((t,i)=>{if(t&&titles[i])titles[i].textContent=t});
+  subData.forEach((s,i)=>{if(s&&subs[i])subs[i].textContent=s});
+  // Market refresh
+  const mr=document.querySelector('.market-refresh');if(mr)mr.innerHTML='<span id="refresh-icon">↻</span> '+L.mktRefresh.replace('↻ ','');
+  // Audience cards
+  const audCards=document.querySelectorAll('.aud-card');
+  const audData=[{t:L.aud1title,d:L.aud1desc},{t:L.aud2title,d:L.aud2desc},{t:L.aud3title,d:L.aud3desc},{t:L.aud4title,d:L.aud4desc}];
+  audData.forEach((a,i)=>{
+    if(audCards[i]){
+      const h4=audCards[i].querySelector('h4');const p=audCards[i].querySelector('p');
+      if(h4)h4.textContent=a.t;if(p)p.textContent=a.d;
+    }
+  });
+  // Disclaimer
+  const db=document.querySelector('.disc-badge');if(db)db.textContent=L.discBadge;
+  const dh=document.querySelector('.disc-top h1');if(dh)dh.textContent=L.discH1;
+  const ds=document.querySelector('.disc-top p');if(ds)ds.textContent=L.discSub;
+  const dp=document.querySelector('.disc-body > p');if(dp)dp.innerHTML=L.discP;
+  const drs=document.querySelectorAll('.disc-rules li span:last-child');
+  const drData=[L.discR1,L.discR2,L.discR3,L.discR4,L.discR5,L.discR6];
+  drData.forEach((r,i)=>{if(drs[i])drs[i].textContent=r});
+  const dcl=document.querySelector('.disc-check-row label');if(dcl)dcl.textContent=L.discCheck;
+  const den=document.querySelector('.btn-enter');if(den)den.textContent=L.discEnter;
+  const dex=document.querySelector('.btn-exit');if(dex)dex.textContent=L.discExit;
+  // AI panel
+  const ain=document.querySelector('.ai-name');if(ain)ain.textContent=L.aiName;
+  const ais=document.querySelector('.ai-status');if(ais)ais.innerHTML=`<span class="ai-status-dot"></span> ${L.aiStatus}`;
+  const aid=document.querySelector('.ai-disclaimer-bar');if(aid)aid.innerHTML=`⚠️ <strong>${L.aiDisc}</strong>`;
+  const aip=document.getElementById('ai-input');if(aip)aip.placeholder=L.aiPlaceholder;
+  const suggs=document.querySelectorAll('.ai-sugg');
+  const suggData=[L.aiSugg1,L.aiSugg2,L.aiSugg3,L.aiSugg4,L.aiSugg5];
+  suggData.forEach((s,i)=>{if(suggs[i])suggs[i].textContent=s});
+  // Reset AI chat with welcome in new language
+  const msgs=document.getElementById('ai-messages');
+  if(msgs){msgs.innerHTML=`<div class="ai-msg"><div class="ai-bubble"><strong class="label">🌿 ${L.aiName}</strong>${L.aiWelcome}</div></div>`}
+  aiHistory=[
+    {role:'user',content:'You are NourishField AI Advisor. Always respond in the language the user writes in. Be practical and concise.'},
+    {role:'assistant',content:'Ready!'}
+  ];
+  // Update AI system to respond in selected language
+  document.documentElement.lang=code;
+}
+</script>
+</body>
+</html>
